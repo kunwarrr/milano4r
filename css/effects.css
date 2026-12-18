@@ -1,0 +1,353 @@
+/* effects.css - Paper grain, halftone, rotated stickers, tape strips, torn edges, weather. */
+
+/* Photocopy grain over the whole app, from an inline feTurbulence data URI */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  opacity: 0.08;
+  mix-blend-mode: multiply;
+}
+
+/* Halftone dots and hard shadow for the map stage */
+.stage {
+  background-color: var(--paper);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--ink) 18%, transparent) 1px,
+    transparent 1.6px
+  );
+  background-size: 0.5rem 0.5rem;
+  border: var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-hard);
+}
+
+/* Paper surfaces with grain and torn edge */
+.paper-card {
+  background-color: var(--paper);
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  border: var(--border);
+  border-radius: var(--radius-paper);
+  box-shadow: var(--shadow-hard);
+}
+
+.torn {
+  clip-path: polygon(
+    0 2%, 6% 0, 13% 2%, 21% 0, 29% 2%, 38% 0, 47% 2%, 56% 0, 65% 2%, 74% 0, 83% 2%, 91% 0, 100% 2%,
+    100% 98%, 94% 100%, 86% 98%, 77% 100%, 68% 98%, 59% 100%, 50% 98%, 41% 100%, 32% 98%, 23% 100%, 14% 98%, 6% 100%, 0 98%
+  );
+}
+
+/* Stickers: small rotations between 1 and 3 degrees */
+.sticker {
+  transform: rotate(-1.5deg);
+  border-radius: var(--radius-sticker);
+}
+
+.sticker--a {
+  transform: rotate(-1.5deg);
+}
+
+.sticker--b {
+  transform: rotate(1.2deg);
+}
+
+.sticker--c {
+  transform: rotate(2.4deg);
+}
+
+/* Tape strips for pinned notes */
+.tape {
+  position: relative;
+}
+
+.tape::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--s2) * -1);
+  left: 50%;
+  width: var(--s8);
+  height: var(--s3);
+  transform: translateX(-50%) rotate(-2deg);
+  background: color-mix(in srgb, var(--hi) 70%, var(--paper));
+  border-left: var(--border-dashed);
+  border-right: var(--border-dashed);
+  opacity: 0.85;
+}
+
+.hud {
+  background: transparent;
+}
+
+.rail {
+  background: transparent;
+}
+
+.log {
+  background: transparent;
+  border-top: var(--border-dashed);
+}
+
+/* Map weather overlay, day/night tint and minimap framing */
+.weather-overlay {
+  position: absolute;
+  inset: var(--s2);
+  z-index: 10;
+  display: none;
+  pointer-events: none;
+  border-radius: var(--radius-panel);
+}
+
+.weather-overlay[data-weather="rain"] {
+  display: block;
+  background-image: repeating-linear-gradient(
+    108deg,
+    transparent 0,
+    transparent 1.2rem,
+    color-mix(in srgb, var(--m4) 45%, transparent) 1.2rem,
+    color-mix(in srgb, var(--m4) 45%, transparent) calc(1.2rem + 3px),
+    transparent calc(1.2rem + 3px),
+    transparent 2.2rem
+  );
+  opacity: 0.5;
+}
+
+.weather-overlay[data-weather="fog"] {
+  display: block;
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  box-shadow: inset 0 0 0 var(--s6) color-mix(in srgb, var(--paper) 65%, transparent);
+}
+
+.day-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ink);
+  opacity: var(--night-tint, 0);
+  mix-blend-mode: multiply;
+}
+
+/* ---------- PHASE 3: motion, banners and key moments (transform and opacity only) ---------- */
+@keyframes m4r-shake {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-3px, 1px) rotate(-0.6deg); }
+  40% { transform: translate(3px, -1px) rotate(0.6deg); }
+  60% { transform: translate(-2px, 0) rotate(-0.3deg); }
+  80% { transform: translate(2px, 1px) rotate(0.3deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+@keyframes m4r-zoom {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+@keyframes m4r-pop {
+  0% { transform: scale(0.86) rotate(-2deg); opacity: 0; }
+  70% { transform: scale(1.03) rotate(0.5deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+@keyframes m4r-bubble-in {
+  0% { transform: translateY(6px) scale(0.96); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+@keyframes m4r-drift {
+  0% { transform: translateY(4px); opacity: 0.4; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes m4r-ticker {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+
+@keyframes m4r-flash {
+  0% { opacity: 0; }
+  15% { opacity: 0.22; }
+  30% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+@keyframes m4r-feed-in {
+  0% { transform: translateY(-6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.fx-shake {
+  animation: m4r-shake 340ms var(--ease-snap) 1 both;
+}
+
+.fx-zoom {
+  animation: m4r-zoom 300ms var(--ease-pop) 1 both;
+}
+
+.fx-pop {
+  animation: m4r-pop 260ms var(--ease-pop) 1 both;
+}
+
+.stage-flash {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-banner);
+  background: var(--hi);
+  opacity: 0;
+  pointer-events: none;
+  animation: m4r-flash 420ms ease-out 1 both;
+}
+
+.social-post.is-new {
+  animation: m4r-feed-in var(--dur-mid) var(--ease-out) both;
+}
+
+/* Trash level scales rotation and grain intensity */
+html[data-trash="soft"] body::after {
+  opacity: 0.03;
+}
+
+html[data-trash="soft"] .sticker--c,
+html[data-trash="soft"] .sponsor-banner {
+  transform: rotate(0deg);
+}
+
+html[data-trash="soft"] .breaking-banner {
+  display: none;
+}
+
+html[data-trash="maximum"] body::after {
+  opacity: 0.14;
+}
+
+html[data-trash="maximum"] .sticker--b {
+  transform: rotate(2.4deg);
+}
+
+html[data-trash="maximum"] .sticker--c {
+  transform: rotate(-3deg);
+}
+
+html[data-trash="maximum"] .sponsor-banner {
+  transform: rotate(3deg) scale(1.04);
+}
+
+/* ---------- PHASE 3: no-flash mode (Settings toggle) ---------- */
+html[data-noflash="true"] *,
+html[data-noflash="true"] *::before,
+html[data-noflash="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-noflash="true"] .stage-flash,
+html[data-noflash="true"] .screen-flash {
+  display: none;
+}
+
+html[data-noflash="true"] .breaking-text {
+  transform: none;
+}
+
+/* No-flash is also forced when the OS asks for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .stage-flash,
+  .screen-flash,
+  .breaking-text,
+  .social-post.is-new {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
+/* ---------- PHASE 3: Modalità prof (calm presentation mode) ---------- */
+html[data-prof="true"] body::after {
+  opacity: 0.03;
+}
+
+html[data-prof="true"] .sticker {
+  transform: none;
+}
+
+html[data-prof="true"] .tape::before {
+  display: none;
+}
+
+html[data-prof="true"] .sponsor-banner,
+html[data-prof="true"] .fake-popup,
+html[data-prof="true"] .live-panel,
+html[data-prof="true"] .breaking-banner {
+  display: none;
+}
+
+html[data-prof="true"] .narrator-bubble {
+  font-family: var(--font-body);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+html[data-prof="true"] *,
+html[data-prof="true"] *::before,
+html[data-prof="true"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* High contrast: drop grain and weather overlays, thicken borders */
+html[data-contrast="high"] body::after,
+html[data-contrast="high"] .day-tint,
+html[data-contrast="high"] .weather-overlay {
+  display: none;
+}
+
+html[data-contrast="high"] .panel-block,
+html[data-contrast="high"] .action-card,
+html[data-contrast="high"] .social-post,
+html[data-contrast="high"] .narrator-bubble {
+  border-width: var(--border-w-bold);
+}
+
+/* ---------- Mini cars on the 27 municipal road routes (inline SVG, no canvas) ---------- */
+.mini-car {
+  pointer-events: none;
+}
+
+.mini-car-body {
+  stroke: var(--ink, #141414);
+  stroke-width: 1.5;
+}
+
+.mini-car-glass {
+  fill: var(--paper, #f4f1ea);
+}
+
+.road-route {
+  fill: none;
+  stroke: none;
+}
+
+/* Thin dashed streets appear only on the traffic layer ("traffic" and the Italian layer id "traffico"). */
+.stage[data-layer="traffic"] .road-route,
+.stage[data-layer="traffico"] .road-route {
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 8 7;
+  opacity: 0.45;
+}
+
+/* Reduced motion, no-flash and Modalità prof: hide the cars immediately. */
+@media (prefers-reduced-motion: reduce) {
+  .mini-car {
+    display: none !important;
+  }
+}
+
+html[data-noflash="true"] .mini-car,
+html[data-prof="true"] .mini-car {
+  display: none !important;
+}
