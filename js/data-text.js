@@ -4,7 +4,7 @@
   const M4R = (globalThis.M4R = globalThis.M4R || {});
   M4R.TEXT = M4R.TEXT || {};
 
-  /* Line helper: calm lines are the only ones shown in Modalità prof. */
+  /* Line helper: calm lines form a calmer subset of the narrator pool. */
   function L(text, calm) {
     return { text: text, tags: calm ? ["calm"] : [] };
   }
@@ -25,7 +25,7 @@
     sourceUnlocked: "Fonte sbloccata"
   };
 
-  /* At least 150 original narrator lines grouped by context; each context has calm lines for Modalità prof. */
+  /* At least 150 original narrator lines grouped by context; each context has a few calm lines. */
   const NARRATOR = {
     turnStart: [
       L("Un altro trimestre comincia. I cantieri aspettano ordini e la città aspetta fatti.", true),

@@ -262,7 +262,6 @@
   function sanitizeSettings(input) {
     const defaults = C.SAVE.DEFAULT_SETTINGS;
     const src = input && typeof input === "object" ? input : {};
-    const levels = C.TEXT.TRASH_LEVELS;
     const sizes = C.TEXT.TEXT_SIZES;
     function boolOr(key) {
       return typeof src[key] === "boolean" ? src[key] : defaults[key];
@@ -275,8 +274,6 @@
     }
     return {
       sensitiveEvents: boolOr("sensitiveEvents"),
-      profMode: boolOr("profMode"),
-      trashLevel: levels.indexOf(src.trashLevel) !== -1 ? src.trashLevel : defaults.trashLevel,
       noFlash: boolOr("noFlash"),
       musicVolume: clampOr("musicVolume", 0, 1),
       sfxVolume: clampOr("sfxVolume", 0, 1),
@@ -299,7 +296,7 @@
     return sanitizeSettings(null);
   }
 
-  /* Stores UI settings under m4r:settings. Modalità prof forces sensitive events off in the draw. */
+  /* Stores UI settings under m4r:settings. */
   function saveSettings(settings) {
     const toStore = sanitizeSettings(settings);
     writeRaw(C.SAVE.KEY_PREFIX + C.SAVE.SETTINGS_KEY, JSON.stringify(toStore));

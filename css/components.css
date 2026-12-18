@@ -942,7 +942,7 @@ button.chip:hover {
   box-shadow: none;
 }
 
-/* Dialogs: native <dialog> element */
+/* Dialogs: native <dialog> element. Solid paper surface, stable backdrop, top-layer stacking. */
 dialog {
   width: min(92vw, 44rem);
   max-height: 88dvh;
@@ -950,6 +950,9 @@ dialog {
   border: var(--border-bold);
   background: var(--paper);
   color: var(--ink);
+  opacity: 1;
+  z-index: var(--z-dialog);
+  isolation: isolate;
   box-shadow: var(--shadow-hard);
   overflow: auto;
   overscroll-behavior: contain;
@@ -961,7 +964,7 @@ dialog[open] {
 }
 
 dialog::backdrop {
-  background: color-mix(in srgb, var(--ink) 60%, transparent);
+  background: rgba(18, 22, 30, 0.72);
 }
 
 .dialog-kicker {
@@ -1300,16 +1303,51 @@ textarea {
   animation: m4r-bubble-in var(--dur-mid) var(--ease-pop) both;
 }
 
-.prof-badge {
-  display: inline-block;
-  margin-left: var(--s2);
-  padding: 0 var(--s1);
-  border: var(--border-dashed);
+/* ---------- Guided onboarding: current objective box and highlighted target ---------- */
+.guide-box {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: var(--s1);
+  padding: var(--s3);
+  border: var(--border-bold);
   background: var(--hi);
+  opacity: 1;
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.guide-kicker {
   font-family: var(--font-mono);
   font-size: var(--fs-2xs);
-  text-transform: uppercase;
-  vertical-align: middle;
+  letter-spacing: 0.04em;
+}
+
+.guide-text {
+  font-family: var(--font-body);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+}
+
+.guide-target {
+  outline: var(--border-w-bold) solid var(--red);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--hi) 75%, transparent), var(--shadow-hard-sm);
+  animation: m4r-guide-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes m4r-guide-pulse {
+  0%, 100% { outline-color: var(--red); }
+  50% { outline-color: var(--ink); }
+}
+
+.help-steps {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding-left: var(--s5);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
 }
 
 /* ---------- PHASE 3: social feed ---------- */
@@ -2251,6 +2289,7 @@ textarea {
   padding: var(--s3);
   border: 3px solid var(--ink);
   background: var(--yellow);
+  opacity: 1;
   box-shadow: var(--shadow-hard);
 }
 
@@ -2284,6 +2323,7 @@ textarea {
   padding: var(--s2) var(--s3);
   border: 3px solid var(--ink);
   background: var(--paper);
+  opacity: 1;
   box-shadow: var(--shadow-hard);
 }
 
@@ -2325,6 +2365,7 @@ textarea {
   padding: var(--s4);
   border: 3px solid var(--ink);
   background: var(--paper);
+  opacity: 1;
   box-shadow: var(--shadow-hard);
 }
 
@@ -2341,6 +2382,7 @@ textarea {
   padding: var(--s3);
   border: 3px solid var(--red);
   background: var(--paper);
+  opacity: 1;
   box-shadow: var(--shadow-hard);
 }
 

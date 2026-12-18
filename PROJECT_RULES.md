@@ -79,7 +79,6 @@ S4  Intentional imperfection: stickers rotated 1-3 degrees, torn edges via clip-
 S5  Copy is specific and Milanese (Navigli, Cadorna, Corso Buenos Aires, Area C, Bovisa), short sentences, concrete numbers. Banned words and patterns: "Benvenuto", "Scopri", "rivoluziona", "innovativo", triplets of adjectives, em dashes, exclamation marks in neutral UI labels.
 S6  The first screen after the difficulty picker is the playable map, never a generic illustration.
 S7  Content safety (school use). Jokes, sponsors, personas and narrator lines are original and invented: do not imitate real creators, copy catchphrases or name real people or brands in humor. Educational content (encyclopedia, "Casi reali", "Futuri possibili", sources, credits) may name real cities, public projects, buildings and published works, factually and with sources. No profanity, no insults to groups.
-S8  "Modalità prof" (professor mode): a settings toggle that forces trash level Soft, no-flash mode, visible source chips, a calmer narrator, and hides sensitive-tagged events. It is the default for Presentation mode.
 
 ## GITHUB PAGES
 G1  Static files only. Relative paths only (js/game.js, never /js/game.js).

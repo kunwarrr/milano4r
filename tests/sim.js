@@ -1445,7 +1445,7 @@ group("PHASE 3 text, settings, style and accessibility guards", function () {
   ok(T && typeof T === "object", "M4R.TEXT exists");
   const counts = T.contextCount();
   ok(counts.total >= C.TEXT.MIN_NARRATOR_LINES, "narrator has at least 150 lines (got " + counts.total + ")");
-  ok(counts.calm >= 30, "narrator has calm lines for prof mode");
+  ok(counts.calm >= 30, "narrator has calm lines");
   const contexts = ["turnStart", "win", "lose", "goodChoice", "badChoice", "event", "factionAngry", "closedLoop", "lowBudget", "lowConsensus", "ruleMet321", "floodSaved", "sourceUnlocked"];
   for (const context of contexts) {
     ok(Array.isArray(T.NARRATOR[context]) && T.NARRATOR[context].length >= 8, "narrator context " + context);
@@ -1456,7 +1456,7 @@ group("PHASE 3 text, settings, style and accessibility guards", function () {
     const calmTexts = calmLines.map(function (line) { return line.text; });
     for (const roll of [0, 0.25, 0.5, 0.75, 0.99]) {
       const picked = T.pickLine(context, [], true, roll);
-      ok(calmTexts.indexOf(picked) !== -1, context + " prof pick is calm only");
+      ok(calmTexts.indexOf(picked) !== -1, context + " calm pick is calm only");
     }
   }
   /* No-repeat window: a recently used line is never picked again while other lines remain. */
@@ -1488,27 +1488,26 @@ group("PHASE 3 text, settings, style and accessibility guards", function () {
 
   /* Settings defaults and round-trip through M4R.SAVE. */
   const defaults = M4R.SAVE.loadSettings();
-  for (const key of ["sensitiveEvents", "profMode", "trashLevel", "noFlash", "musicVolume", "sfxVolume", "textSize", "highContrast", "muted"]) {
+  for (const key of ["sensitiveEvents", "noFlash", "musicVolume", "sfxVolume", "textSize", "highContrast", "muted"]) {
     ok(Object.prototype.hasOwnProperty.call(defaults, key), "settings key " + key);
   }
+  ok(!Object.prototype.hasOwnProperty.call(defaults, "profMode"), "no prof mode setting");
+  ok(!Object.prototype.hasOwnProperty.call(defaults, "trashLevel"), "no trash level setting");
   eq(defaults.sensitiveEvents, true, "sensitive events on by default");
-  eq(defaults.trashLevel, "medium", "default trash level");
   eq(defaults.textSize, 1, "default text size");
-  const stored = M4R.SAVE.saveSettings({ sensitiveEvents: false, profMode: true, trashLevel: "maximum", noFlash: true, musicVolume: 0.4, sfxVolume: 0.5, textSize: 1.15, highContrast: true, muted: true });
+  const stored = M4R.SAVE.saveSettings({ sensitiveEvents: false, noFlash: true, musicVolume: 0.4, sfxVolume: 0.5, textSize: 1.15, highContrast: true, muted: true });
   const loaded = M4R.SAVE.loadSettings();
-  eq(loaded.profMode, true, "saved prof mode");
-  eq(loaded.trashLevel, "maximum", "saved trash level");
+  eq(loaded.sensitiveEvents, false, "saved sensitive events");
   approx(loaded.musicVolume, 0.4, "saved music volume");
   eq(loaded.textSize, 1.15, "saved text size");
   eq(loaded.highContrast, true, "saved high contrast");
   eq(stored.muted, true, "saved mute");
-  const bad = M4R.SAVE.saveSettings({ trashLevel: "extreme", musicVolume: 9, textSize: 4 });
-  eq(bad.trashLevel, "medium", "bad trash level falls back");
+  const bad = M4R.SAVE.saveSettings({ musicVolume: 9, textSize: 4 });
   eq(bad.musicVolume, 1, "volume clamps to 1");
   eq(bad.textSize, 1, "bad text size falls back");
   M4R.SAVE.saveSettings(null);
 
-  /* Static checks on CSS and HTML for Phase 3 style, no-flash, prof mode and accessibility. */
+  /* Static checks on CSS and HTML for Phase 3 style, no-flash and accessibility. */
   const cssText = ["css/tokens.css", "css/layout.css", "css/components.css", "css/effects.css"].map(function (rel) {
     return fs.readFileSync(path.join(ROOT, rel), "utf8");
   }).join("\n");
@@ -1517,13 +1516,14 @@ group("PHASE 3 text, settings, style and accessibility guards", function () {
   ok(!/font-family:\s*(Inter|Roboto|system-ui)\b/.test(cssText), "no banned primary fonts");
   ok(/html\[data-noflash="true"\]/.test(cssText), "no-flash CSS rules exist");
   ok(/@media \(prefers-reduced-motion: reduce\)/.test(cssText), "prefers-reduced-motion CSS rule exists");
-  ok(/html\[data-prof="true"\]/.test(cssText), "prof mode CSS rules exist");
+  ok(!/data-prof/.test(cssText), "no prof mode CSS rules exist");
   ok(/html\[data-trash/.test(cssText), "trash level CSS rules exist");
   ok(/@keyframes m4r-shake/.test(cssText) && /@keyframes m4r-zoom/.test(cssText), "shake and zoom keyframes exist");
   ok(/\.torn\s*\{[^}]*clip-path:\s*polygon/.test(cssText), "torn paper clip-path exists");
   ok(/chip-verify/.test(cssText) && /chip-hypothesis/.test(cssText), "evidence badges exist");
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  ok(/id="dialog-settings"/.test(html) && /id="setting-noflash"/.test(html) && /id="setting-trash"/.test(html), "settings dialog controls exist");
+  ok(/id="dialog-settings"/.test(html) && /id="setting-noflash"/.test(html) && /id="setting-sensitive"/.test(html), "settings dialog controls exist");
+  ok(!/setting-prof|setting-trash|Modalità prof/.test(html), "no prof mode or trash level controls in HTML");
   ok(/id="live-panel"/.test(html) && /id="live-avatar"/.test(html) && /id="live-chat"/.test(html), "live panel markup exists");
   ok(/id="social-feed"/.test(html) && /id="sr-announcer"/.test(html), "social feed and live announcer exist");
   ok(!/<script[^>]*type="module"/.test(html), "no module scripts");

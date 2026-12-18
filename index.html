@@ -43,6 +43,7 @@
         <button type="button" class="btn btn-primary" id="btn-end-turn">Fine turno</button>
         <button type="button" class="btn btn-small" id="btn-break" aria-haspopup="dialog">Pausa caffè</button>
         <button type="button" class="btn btn-small" id="btn-save">Salva</button>
+        <button type="button" class="btn btn-small" id="btn-help" aria-haspopup="dialog">Aiuto</button>
         <button type="button" class="btn btn-small" id="btn-settings" aria-haspopup="dialog">Impostazioni</button>
         <button type="button" class="btn btn-small" id="btn-mute" aria-pressed="false">Audio on</button>
       </div>
@@ -142,6 +143,11 @@
     </main>
 
     <aside class="panel" id="panel" aria-label="Pannello">
+      <section class="panel-block guide-box" id="guide-box" hidden aria-live="polite" aria-labelledby="guide-kicker">
+        <h2 class="panel-title guide-kicker" id="guide-kicker">Guida</h2>
+        <p class="guide-text" id="guide-text"></p>
+      </section>
+
       <section class="panel-block" aria-labelledby="wheel-title">
         <h2 class="panel-title" id="wheel-title">Ruota delle R</h2>
         <div class="wheel-wrap">
@@ -322,16 +328,6 @@
     <h2 class="dialog-title" id="settings-title">Impostazioni</h2>
     <div class="settings-grid">
       <div class="setting-row">
-        <label class="setting-label" for="setting-trash">Livello trash</label>
-        <div class="setting-control">
-          <select id="setting-trash">
-            <option value="soft">Soft</option>
-            <option value="medium">Medium</option>
-            <option value="maximum">Maximum</option>
-          </select>
-        </div>
-      </div>
-      <div class="setting-row">
         <label class="setting-label" for="setting-music">Volume musica</label>
         <div class="setting-control">
           <input id="setting-music" type="range" min="0" max="100" step="5" value="60">
@@ -356,15 +352,32 @@
         </div>
       </div>
       <div class="setting-row">
-        <label class="check-row" for="setting-prof"><input type="checkbox" id="setting-prof"> Modalità prof</label>
         <label class="check-row" for="setting-sensitive"><input type="checkbox" id="setting-sensitive" checked> Eventi sensibili</label>
         <label class="check-row" for="setting-noflash"><input type="checkbox" id="setting-noflash"> No-flash: niente lampi, scosse o strobo</label>
         <label class="check-row" for="setting-contrast"><input type="checkbox" id="setting-contrast"> Contrasto alto</label>
         <label class="check-row" for="setting-muted"><input type="checkbox" id="setting-muted"> Silenzia tutto</label>
       </div>
     </div>
-    <p class="dialog-note" id="settings-note">La modalità prof nasconde gli eventi sensibili.</p>
+    <p class="dialog-note" id="settings-note">Le impostazioni si salvano subito su questo browser.</p>
     <div class="dialog-row">
+      <form method="dialog"><button class="btn btn-primary" type="submit">Chiudi</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-help" class="dialog dialog-help" aria-labelledby="help-title">
+    <p class="dialog-kicker">Guida</p>
+    <h2 class="dialog-title" id="help-title">Come si gioca</h2>
+    <p class="dialog-text" id="help-next"></p>
+    <ol class="help-steps">
+      <li><strong>Scegli un municipio</strong> sulla mappa con un clic, oppure con Tab e Invio.</li>
+      <li><strong>Apri Azioni</strong> e avvia un intervento: costa budget e produce effetti in alcuni turni.</li>
+      <li><strong>Apri Progetti</strong> per vedere i cantieri in corso e quanto manca alla fine.</li>
+      <li><strong>Premi Fine turno</strong> per incassare, far avanzare i cantieri e vedere gli effetti.</li>
+      <li><strong>Controlla gli indici</strong> E, S, G e circolarità in alto: a fine mandato devono superare le soglie.</li>
+    </ol>
+    <p class="dialog-note">Gli eventi in sospeso compaiono in Azioni. Puoi anche aprire l'albero delle azioni per vedere tutti gli interventi.</p>
+    <div class="dialog-row">
+      <button type="button" class="btn btn-small" id="btn-help-show">Mostrami il prossimo passo</button>
       <form method="dialog"><button class="btn btn-primary" type="submit">Chiudi</button></form>
     </div>
   </dialog>

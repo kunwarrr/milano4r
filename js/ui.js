@@ -85,7 +85,7 @@
     selectedId: null,
     booted: false,
     wheelLayout: [],
-    settings: { sensitiveEvents: true, profMode: false },
+    settings: { sensitiveEvents: true },
     eventDismissedKey: null,
     treeBuilt: false,
     treeResizeBound: false,
@@ -107,6 +107,8 @@
     avatarState: "happy",
     tutorialStep: -1,
     tutorialSeenMemory: false,
+    guideTarget: null,
+    guideHideTimer: null,
     presentationActive: false,
     presentationStop: 0,
     achQueue: [],
@@ -334,8 +336,6 @@
     }
     if (modeId === C.MODES.PRESENTATION) {
       seedText = C.MODES.PRESENTATION_SEED;
-      app.settings.profMode = true;
-      saveAndSync();
     }
     const state = M4R.ENGINE.createInitialState(difficulty, seedText, modeId);
     if (modeId === C.MODES.SANDBOX) {
@@ -351,6 +351,7 @@
     M4R.SAVE.autosave(app.state);
     app.eventDismissedKey = null;
     resetSessionPanels();
+    hideGuideHint();
     updateFeedForTurn(state);
     refresh();
     setNarrator("turnStart");
@@ -360,7 +361,7 @@
     syncLiveLoop();
     if (modeId === C.MODES.TUTORIAL) {
       openTutorial();
-    } else if (modeId === C.MODES.CAMPAIGN && !app.settings.profMode && !tutorialSeen()) {
+    } else if (modeId === C.MODES.CAMPAIGN && !tutorialSeen()) {
       /* First Campaign game: launch the tutorial until the player finishes or skips it. */
       openTutorial();
     }
@@ -374,6 +375,7 @@
     app.selectedId = state.municipi[0].id;
     app.eventDismissedKey = null;
     resetSessionPanels();
+    hideGuideHint();
     updateFeedForTurn(state);
     refresh();
     setNarrator("turnStart");
@@ -383,6 +385,118 @@
       openEndDialog();
     } else {
       maybeShowEventDialog();
+    }
+  }
+
+  /* ---------- On-demand guide: the Aiuto button explains the game and shows the next step ---------- */
+
+  function clearGuideTarget() {
+    if (app.guideTarget && app.guideTarget.classList) {
+      app.guideTarget.classList.remove("guide-target");
+    }
+    app.guideTarget = null;
+  }
+
+  function setGuideTarget(node) {
+    if (app.guideTarget === node) {
+      return;
+    }
+    clearGuideTarget();
+    if (node && node.classList) {
+      node.classList.add("guide-target");
+      app.guideTarget = node;
+    }
+  }
+
+  function actionsTakenThisTurn(state) {
+    for (let i = state.log.length - 1; i >= 0; i--) {
+      const entry = state.log[i];
+      if (entry.turn === state.turn && entry.kind === "action") {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* Returns the suggested next step and the id of the control to highlight for the current game state. */
+  function guideForState() {
+    const state = app.state;
+    if (!state) {
+      return { text: "Scegli un ruolo per iniziare la partita.", targetId: "" };
+    }
+    if (state.ending) {
+      return { text: "Mandato concluso: apri il Report o inizia una nuova partita.", targetId: "rail-report" };
+    }
+    if (pendingInteractiveIndex() !== -1) {
+      return { text: "C'è un evento in sospeso: aprilo e scegli una risposta.", targetId: "btn-pending-event" };
+    }
+    if (!actionsTakenThisTurn(state)) {
+      return { text: "Scegli un municipio sulla mappa, poi apri Azioni e avvia un intervento.", targetId: "rail-actions" };
+    }
+    return { text: "Turno pronto: premi Fine turno per vedere gli effetti delle tue scelte.", targetId: "btn-end-turn" };
+  }
+
+  /* Opens the help dialog with a short how-to-play list and the contextual next step. */
+  function openHelp() {
+    const next = byId("help-next");
+    if (next) {
+      next.textContent = "Prossimo passo: " + guideForState().text;
+    }
+    showDialog("dialog-help");
+  }
+
+  function hideGuideHint() {
+    if (app.guideHideTimer !== null) {
+      globalThis.clearTimeout(app.guideHideTimer);
+      app.guideHideTimer = null;
+    }
+    const box = byId("guide-box");
+    if (box) {
+      box.hidden = true;
+    }
+    clearGuideTarget();
+  }
+
+  /* Shows the compact guide box and highlights the next control for 15 seconds. */
+  function showGuideHint() {
+    const guide = guideForState();
+    const box = byId("guide-box");
+    const text = byId("guide-text");
+    if (!box || !text) {
+      return;
+    }
+    text.textContent = guide.text;
+    box.hidden = false;
+    setGuideTarget(guide.targetId ? byId(guide.targetId) : null);
+    if (app.guideHideTimer !== null) {
+      globalThis.clearTimeout(app.guideHideTimer);
+    }
+    app.guideHideTimer = globalThis.setTimeout(function () {
+      app.guideHideTimer = null;
+      const current = byId("guide-box");
+      if (current) {
+        current.hidden = true;
+      }
+      clearGuideTarget();
+    }, 15000);
+  }
+
+  /* Scrolls only the panel to a section, so the HUD and the rail never move or hide. */
+  function scrollPanelTo(anchor) {
+    const panel = byId("panel");
+    const shell = byId("app");
+    if (shell) {
+      shell.scrollTop = 0;
+      shell.scrollLeft = 0;
+    }
+    if (!panel || !anchor) {
+      return;
+    }
+    const top = anchor.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop - 8;
+    if (typeof panel.scrollTo === "function") {
+      panel.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+    } else {
+      panel.scrollTop = Math.max(0, top);
     }
   }
 
@@ -420,12 +534,13 @@
     return typeof globalThis.matchMedia === "function" && globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
+  /* Trash level is always maximum: the game always runs in its standard, loud mode. */
   function effectiveTrash() {
-    return app.settings.profMode ? "soft" : app.settings.trashLevel;
+    return "maximum";
   }
 
   function noFlashOn() {
-    return Boolean(app.settings.noFlash || app.settings.profMode || reducedMotionOn());
+    return Boolean(app.settings.noFlash || reducedMotionOn());
   }
 
   /* Applies settings as document attributes and root font clamp; no pixel font sizes. */
@@ -436,7 +551,6 @@
     }
     const root = doc.documentElement;
     root.setAttribute("data-trash", effectiveTrash());
-    root.setAttribute("data-prof", app.settings.profMode ? "true" : "false");
     root.setAttribute("data-noflash", noFlashOn() ? "true" : "false");
     if (app.settings.highContrast) {
       root.setAttribute("data-contrast", "high");
@@ -457,7 +571,7 @@
     }
   }
 
-  /* Key-moment effect: shake, zoom or a single soft flash; disabled by no-flash and prof mode. */
+  /* Key-moment effect: shake, zoom or a single soft flash; disabled by no-flash and reduced motion. */
   function playFx(kind) {
     if (noFlashOn()) {
       return;
@@ -762,7 +876,7 @@
   }
 
   function liveShouldRun() {
-    return Boolean(app.state && !app.state.ending && !app.settings.profMode);
+    return Boolean(app.state && !app.state.ending);
   }
 
   function scheduleChatTick() {
@@ -835,7 +949,7 @@
   function setNarrator(context) {
     const bubble = byId("narrator-bubble");
     const text = M4R.TEXT && typeof M4R.TEXT.pickLine === "function"
-      ? M4R.TEXT.pickLine(context, app.narratorRecent, app.settings.profMode, Math.random())
+      ? M4R.TEXT.pickLine(context, app.narratorRecent, false, Math.random())
       : "";
     if (!bubble || !text) {
       return;
@@ -846,9 +960,6 @@
     }
     clear(bubble);
     bubble.appendChild(globalThis.document.createTextNode(text));
-    if (app.settings.profMode) {
-      bubble.appendChild(make("span", "prof-badge", "Modalità prof"));
-    }
     bubble.classList.remove("is-new");
     void bubble.offsetWidth;
     bubble.classList.add("is-new");
@@ -863,10 +974,6 @@
     const banner = byId("breaking-banner");
     const label = byId("breaking-text");
     if (!banner || !label) {
-      return;
-    }
-    if (app.settings.profMode || effectiveTrash() === "soft") {
-      banner.hidden = true;
       return;
     }
     label.textContent = text;
@@ -884,9 +991,6 @@
   }
 
   function cycleSponsor() {
-    if (app.settings.profMode || effectiveTrash() === "soft") {
-      return;
-    }
     const banner = byId("sponsor-banner");
     if (!banner) {
       return;
@@ -902,10 +1006,6 @@
     const popup = byId("fake-popup");
     const text = byId("popup-text");
     if (!popup || !text || !app.state) {
-      return;
-    }
-    if (app.settings.profMode || effectiveTrash() === "soft") {
-      popup.hidden = true;
       return;
     }
     const density = C.TEXT.TRASH_DENSITY[effectiveTrash()] || 0.5;
@@ -1160,6 +1260,7 @@
     try {
       M4R.ENGINE.applyAction(app.state, actionId, app.selectedId);
       M4R.SAVE.autosave(app.state);
+      hideGuideHint();
       refresh();
       refreshTreeIfOpen();
     } catch (error) {
@@ -1393,7 +1494,7 @@
   /* ---------- End turn and end screen ---------- */
 
   function includeSensitiveEvents() {
-    return app.settings.sensitiveEvents && !app.settings.profMode;
+    return app.settings.sensitiveEvents;
   }
 
   function endTurn() {
@@ -1431,6 +1532,7 @@
     if (ended) {
       openEndDialog();
     } else {
+      hideGuideHint();
       maybeShowEventDialog();
       maybeFakePopup();
     }
@@ -1487,7 +1589,7 @@
     sandbox: "Nessuna fine per turni: la partita finisce solo con sfiducia. Scegli il budget di partenza.",
     daily: "Stessa data di Roma, stesso seme e stesse condizioni per tutti. Condividi il seme con gli amici.",
     tutorial: "Sei passi per imparare l'interfaccia. Puoi saltarlo in qualsiasi momento.",
-    presentation: "Seme fisso, modalità prof attiva, sei tappe con le frecce della tastiera."
+    presentation: "Seme fisso, sei tappe con le frecce della tastiera."
   };
   const ENDING_ARCHETYPES = {
     collapse: "Sfiduciato",
@@ -1779,7 +1881,7 @@
     }
   }
 
-  /* ---------- Presentation mode: fixed seed, prof on, six guided stops ---------- */
+  /* ---------- Presentation mode: fixed seed, six guided stops ---------- */
 
   function applyPresentationStop() {
     const stop = PRESENTATION_STOPS[app.presentationStop];
@@ -2959,6 +3061,7 @@
       if (message) {
         message.textContent = "Avviata: " + action.name + " su " + municipioLabel(target) + ".";
       }
+      hideGuideHint();
       refresh();
       refreshTreeIfOpen();
     } catch (error) {
@@ -3153,8 +3256,6 @@
       M4R.AUDIO.setSfxVolume(s.sfxVolume);
     }
     const sensitive = byId("setting-sensitive");
-    const prof = byId("setting-prof");
-    const trash = byId("setting-trash");
     const noflash = byId("setting-noflash");
     const contrast = byId("setting-contrast");
     const muted = byId("setting-muted");
@@ -3164,18 +3265,9 @@
     const note = byId("settings-note");
     if (sensitive) {
       sensitive.checked = includeSensitiveEvents();
-      sensitive.disabled = s.profMode;
-    }
-    if (prof) {
-      prof.checked = s.profMode;
-    }
-    if (trash) {
-      trash.value = effectiveTrash();
-      trash.disabled = s.profMode;
     }
     if (noflash) {
-      noflash.checked = Boolean(s.noFlash || s.profMode || reducedMotionOn());
-      noflash.disabled = s.profMode;
+      noflash.checked = Boolean(s.noFlash || reducedMotionOn());
     }
     if (contrast) {
       contrast.checked = Boolean(s.highContrast);
@@ -3206,12 +3298,10 @@
       muteButton.setAttribute("aria-pressed", s.muted ? "true" : "false");
     }
     if (note) {
-      if (s.profMode) {
-        note.textContent = "Modalità prof attiva: eventi sensibili esclusi, livello trash Soft, narratore calmo.";
-      } else if (reducedMotionOn() || s.noFlash) {
+      if (reducedMotionOn() || s.noFlash) {
         note.textContent = "No-flash attivo: niente lampi, scosse o strobo.";
       } else {
-        note.textContent = "La modalità prof nasconde gli eventi sensibili e calma gli effetti.";
+        note.textContent = "Le impostazioni si salvano subito su questo browser.";
       }
     }
     syncLiveLoop();
@@ -3263,9 +3353,7 @@
     }
     on("rail-projects", function () {
       const anchor = byId("projects-title") || byId("project-list");
-      if (anchor && anchor.scrollIntoView) {
-        anchor.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+      scrollPanelTo(anchor);
       announce("Sezione cantieri aperti.");
     });
     on("rail-encyclopedia", function () {
@@ -3316,6 +3404,12 @@
       modeSelect.addEventListener("change", syncModeControls);
     }
     doc.addEventListener("keydown", onGlobalKeydown);
+    on("btn-help", openHelp);
+    on("btn-help-show", function () {
+      closeDialog("dialog-help");
+      showGuideHint();
+      announce("Guida attiva: il controllo da usare è evidenziato.");
+    });
     on("btn-tech-tree", openTechTree);
     on("rail-actions", openTechTree);
     on("btn-tree-close", function () {
@@ -3362,23 +3456,6 @@
     if (sensitiveBox) {
       sensitiveBox.addEventListener("change", function () {
         app.settings.sensitiveEvents = sensitiveBox.checked;
-        saveAndSync();
-      });
-    }
-    const profBox = byId("setting-prof");
-    if (profBox) {
-      profBox.addEventListener("change", function () {
-        app.settings.profMode = profBox.checked;
-        saveAndSync();
-        if (app.state && !app.state.ending) {
-          setNarrator("turnStart");
-        }
-      });
-    }
-    const trashSelect = byId("setting-trash");
-    if (trashSelect) {
-      trashSelect.addEventListener("change", function () {
-        app.settings.trashLevel = trashSelect.value;
         saveAndSync();
       });
     }
@@ -3467,6 +3544,7 @@
     bindControls();
     applyDocumentSettings();
     syncSettingsControls();
+    hideGuideHint();
     populateTreeMunicipio();
     if (typeof globalThis.matchMedia === "function") {
       const motionQuery = globalThis.matchMedia("(prefers-reduced-motion: reduce)");

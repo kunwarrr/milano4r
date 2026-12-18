@@ -207,20 +207,7 @@ body::after {
   animation: m4r-feed-in var(--dur-mid) var(--ease-out) both;
 }
 
-/* Trash level scales rotation and grain intensity */
-html[data-trash="soft"] body::after {
-  opacity: 0.03;
-}
-
-html[data-trash="soft"] .sticker--c,
-html[data-trash="soft"] .sponsor-banner {
-  transform: rotate(0deg);
-}
-
-html[data-trash="soft"] .breaking-banner {
-  display: none;
-}
-
+/* Trash level is always maximum: stronger grain and sticker rotation */
 html[data-trash="maximum"] body::after {
   opacity: 0.14;
 }
@@ -266,38 +253,6 @@ html[data-noflash="true"] .breaking-text {
   }
 }
 
-/* ---------- PHASE 3: Modalità prof (calm presentation mode) ---------- */
-html[data-prof="true"] body::after {
-  opacity: 0.03;
-}
-
-html[data-prof="true"] .sticker {
-  transform: none;
-}
-
-html[data-prof="true"] .tape::before {
-  display: none;
-}
-
-html[data-prof="true"] .sponsor-banner,
-html[data-prof="true"] .fake-popup,
-html[data-prof="true"] .live-panel,
-html[data-prof="true"] .breaking-banner {
-  display: none;
-}
-
-html[data-prof="true"] .narrator-bubble {
-  font-family: var(--font-body);
-  box-shadow: var(--shadow-hard-sm);
-}
-
-html[data-prof="true"] *,
-html[data-prof="true"] *::before,
-html[data-prof="true"] *::after {
-  animation-duration: 1ms !important;
-  animation-iteration-count: 1 !important;
-}
-
 /* High contrast: drop grain and weather overlays, thicken borders */
 html[data-contrast="high"] body::after,
 html[data-contrast="high"] .day-tint,
@@ -340,14 +295,17 @@ html[data-contrast="high"] .narrator-bubble {
   opacity: 0.45;
 }
 
-/* Reduced motion, no-flash and Modalità prof: hide the cars immediately. */
+/* Reduced motion and no-flash: hide the cars immediately. */
 @media (prefers-reduced-motion: reduce) {
   .mini-car {
     display: none !important;
   }
+
+  .guide-target {
+    animation: none !important;
+  }
 }
 
-html[data-noflash="true"] .mini-car,
-html[data-prof="true"] .mini-car {
+html[data-noflash="true"] .mini-car {
   display: none !important;
 }

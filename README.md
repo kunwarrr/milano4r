@@ -1,147 +1,97 @@
 # MILANO 4R: Sindaco per Sbaglio
 
-Un gioco strategico a turni, statico e senza dipendenze, dedicato alla mobilità urbana, allo spazio pubblico e alla transizione ESG di Milano.
+A static, dependency-free, turn-based strategy game about Milan's urban mobility, public space and ESG transition. You govern the city for 16 quarters, from Q1 2027 to Q4 2030, with budget, consensus, transparency, energy, materials, research points (RP) and EU funds. The teacher's brief is source S00.
 
-Amministri la città per 16 trimestri, da Q1 2027 a Q4 2030, gestendo bilancio, consenso, trasparenza, energia, materiali, punti ricerca (RP) e fondi europei. Il documento di riferimento del progetto è la fonte S00.
+## Play
 
-## Come giocare
+Open `index.html` directly from the file system (`file://`), or publish the folder with GitHub Pages. The game uses classic `<script defer>` tags and relative paths only, so both work. No build step, no npm packages, no remote requests.
 
-Apri direttamente `index.html` dal file system (`file://`) oppure pubblica la cartella tramite GitHub Pages.
+On the start screen choose a mode and a role:
 
-Il gioco utilizza i classici tag `<script defer>` e soltanto percorsi relativi, quindi funziona in entrambi i casi. Non sono necessari passaggi di compilazione, pacchetti npm o richieste a server esterni.
+- **Campagna**: 16 quarters, multiple endings, grade A-F.
+- **Sandbox**: no turn limit; only a collapse ends the game. You pick the starting budget (300-2000 M€).
+- **Sfida del giorno**: same seed for everyone on the same day (date in Europe/Rome, hashed with hash32). Share the seed string `daily-YYYY-MM-DD` and the role to compare runs.
+- **Tutorial**: six skippable steps with a spotlight overlay.
+- **Presentazione**: fixed seed `presentazione-2030`, six map stops driven by the left and right arrow keys (Esc exits).
 
-Nella schermata iniziale scegli una modalità e un ruolo:
+In game:
 
-- **Campagna**: 16 trimestri, finali multipli e valutazione da A a F.
-- **Sandbox**: nessun limite di turni; soltanto un collasso può terminare la partita. Puoi scegliere il budget iniziale (300-2000 M€).
-- **Sfida del giorno**: stesso seed per tutti nello stesso giorno (data secondo il fuso orario Europe/Rome, calcolata tramite hash32). Condividi la stringa seed `daily-YYYY-MM-DD` e il ruolo per confrontare le partite.
-- **Tutorial**: sei passaggi saltabili, con una sovrapposizione grafica che evidenzia gli elementi da utilizzare.
-- **Presentazione**: seed fisso `presentazione-2030`, Modalità prof attiva e sei tappe sulla mappa, controllate con le frecce sinistra e destra della tastiera (Esc per uscire).
+- **Pausa caffè** (once per game year): Differenziata Rush (drag waste into 5 bins in 30 s, earns materials), Quiz fra gli anni (3 questions from a pool of 40 with sources, earns RP), Incastra i mezzi (5 typical trips, pick the best mode, earns consensus).
+- **Rail**: Mappa, Azioni (tech tree), Progetti, Enciclopedia (30 entries in 4 chapters, unlocked by play), Casi reali (16 unlocked cards + 8 future concepts + inspirations), Report (Markdown + print HTML download).
+- **End screen**: archetype, ironic title, grade, E/S/G/circolarità line chart, R-wheel best and worst spoke, bibliography from seen sources, "Copia risultato".
+- **D key**: toggles the hidden debug panel (edit resources, skip a turn, force an event by id, dump state JSON). For testing only.
 
-## Durante la partita
+## Project layout
 
-- **Pausa caffè** (una volta per anno di gioco):
-  - Differenziata Rush: trascina i rifiuti nei 5 contenitori corretti entro 30 secondi. Ottieni materiali.
-  - Quiz fra gli anni: rispondi a 3 domande selezionate da un archivio di 40, con relative fonti. Ottieni RP.
-  - Incast ra i mezzi: affronta 5 spostamenti tipici e scegli il mezzo di trasporto migliore. Ottieni consenso.
-- **Barra laterale (Rail)**:
-  - Mappa
-  - Azioni (albero tecnologico)
-  - Progetti
-  - Enciclopedia (30 voci suddivise in 4 capitoli, sbloccate durante la partita)
-  - Casi reali (16 schede sbloccabili, 8 concetti futuri e ispirazioni)
-  - Report (esportazione in Markdown e download di una versione HTML stampabile)
+| Path | Purpose |
+| --- | --- |
+| `index.html` | App shell: HUD, rail, map stage, panel, log, dialogs |
+| `css/tokens.css` | Colors, spacing, type scale, borders, radii, theme variants |
+| `css/layout.css` | App shell grid and breakpoints |
+| `css/components.css` | Shell components, map styles, dialogs, phase 4 components |
+| `css/effects.css` | Paper grain, halftone, stickers, tape, torn edges, keyframes |
+| `js/config.js` | Every balance number, deep-frozen in `M4R.CONFIG` |
+| `js/rng.js` | Deterministic mulberry32 generator and FNV-1a seed hash |
+| `js/data-*.js` | Municipality, action, event, faction, advisor, mission, text, encyclopedia, source data |
+| `js/engine.js` | Pure game engine: state, actions, events, indicators, endings, grades, achievements, unlocks |
+| `js/save.js` | Save slots, autosave, export/import, settings (`m4r:` keys) |
+| `js/map.js` | SVG map, layers, minimap, selection |
+| `js/ui.js` | HUD, panels, dialogs, modes, tutorial, presentation, debug, report and minigame wiring |
+| `js/audio.js` | Web Audio SFX and procedural eurodance loop |
+| `js/minigames.js` | Three canvas minigames, shared fixed-timestep loop, DPR canvases |
+| `js/report.js` | Markdown and print HTML builders |
+| `js/main.js` | Boot |
+| `tests/sim.js` | Checks for the deterministic core, bots, data and QA greps |
+| `docs/` | Sources, brief mapping, team guide |
+| `fonts/` | Self-hosted open-license fonts and their licenses |
+| `PROJECT_RULES.md` | Game, evidence, layout and style rules |
 
-## Schermata finale
+## Rules in one glance
 
-Mostra:
-- Archetipo della tua amministrazione.
-- Titolo ironico.
-- Voto finale.
-- Grafico a linee degli indicatori E/S/G e della circolarità.
-- Ruota R con il valore migliore e quello peggiore.
-- Bibliografia delle fonti consultate durante la partita.
-- Pulsante "Copia risultato".
+- 16 turns, Q1 2027 to Q4 2030 (campaign).
+- Four difficulties: Stagista, Assessore, Sindaco, Trenord in ritardo.
+- Nine municipi (M1 to M9) with 14 municipality stats each.
+- Indicators: E (environment), S (social), G (governance), circularity, and the six-spoke R-wheel. These are simplified game indices, not official data.
+- Win at the end of Q4 2030 with E, S and G at 65 or more and circularity at 60 or more. Lose with consensus at 0 or less, or budget below -150 M€.
+- Every educational claim points to a source in `docs/SOURCES.md`. Unverified items are marked "da verificare" or "ipotesi di gioco".
+- Achievements: 22 pure predicates in `js/data-encyclopedia.js`, popups shown one at a time.
 
-**Tasto D**: mostra o nasconde il pannello di debug nascosto (modifica delle risorse, salto di un turno, attivazione forzata di un evento tramite ID ed esportazione dello stato in formato JSON).
+## Edit data and balance
 
-Utilizzare esclusivamente per i test.
+- **Balance**: all tuning numbers are in `M4R.CONFIG` (`js/config.js`). That includes difficulty parameters, `gainMultiplier` and `negativeMultiplier` per role, circular-loop divisors, grades (`GRADES`), modes (`MODES`), minigame timings and limits (`MINIGAMES`). Do not hard-code balance in the engine or in data files.
+- **Difficulty gain knob**: `C.DIFFICULTIES[x].gainMultiplier` scales positive stat gains from actions per role. It is the PHASE 4 balance lever; it does not touch cost, upkeep, decay or thresholds.
+- **Content**: events, actions, sources and encyclopedia entries are plain data. Copy-paste templates and rules are in `docs/TEAM_GUIDE.md`.
+- After a change run the tests; the bot table shows win rates against the target (greedy: Stagista 60-80%, Assessore 35-55%, Sindaco 15-30%, Trenord 3-10%; random under 5%).
 
-## Struttura del progetto
+## Tests
 
-| Percorso | Funzione |
-|---|---|
-| `index.html` | Struttura principale dell'app: HUD, barra laterale, area della mappa, pannello, registro eventi e finestre di dialogo |
-| `css/tokens.css` | Colori, spaziature, scala tipografica, bordi, angoli arrotondati e varianti del tema |
-| `css/layout.css` | Griglia dell'interfaccia e breakpoint responsive |
-| `css/components.css` | Componenti dell'interfaccia, stili della mappa, finestre di dialogo e componenti della fase 4 |
-| `css/effects.css` | Grana della carta, retinature, adesivi, nastro adesivo, bordi strappati e animazioni |
-| `js/config.js` | Tutti i valori di bilanciamento, congelati in profondità in `M4R.CONFIG` |
-| `js/rng.js` | Generatore deterministico mulberry32 e hash FNV-1a per i seed |
-| `js/data-*.js` | Dati relativi a municipi, azioni, eventi, fazioni, consulenti, missioni, testi, enciclopedia e fonti |
-| `js/engine.js` | Motore di gioco puro: stato, azioni, eventi, indicatori, finali, voti, obiettivi e contenuti sbloccabili |
-| `js/save.js` | Slot di salvataggio, salvataggio automatico, esportazione/importazione e impostazioni (chiavi `m4r:`) |
-| `js/map.js` | Mappa SVG, livelli, minimappa e selezione |
-| `js/ui.js` | HUD, pannelli, finestre di dialogo, modalità di gioco, tutorial, presentazione, debug, report e collegamento ai minigiochi |
-| `js/audio.js` | Effetti sonori tramite Web Audio e traccia eurodance generata proceduralmente |
-| `js/minigames.js` | Tre minigiochi su canvas, ciclo condiviso a intervallo fisso e canvas con supporto DPR |
-| `js/report.js` | Generatori di report in Markdown e HTML stampabile |
-| `js/main.js` | Avvio dell'applicazione |
-| `tests/sim.js` | Test del nucleo deterministico, bot, dati e controlli QA tramite espressioni di ricerca |
-| `docs/` | Fonti, corrispondenza con il documento di riferimento e guida per il team |
-| `fonts/` | Font con licenze open source e relative licenze |
-| `PROJECT_RULES.md` | Regole di gioco, documentazione delle fonti, layout e stile |
+Run the checks with Node:
 
-## Regole principali
-
-- 16 turni, da Q1 2027 a Q4 2030 (modalità Campagna).
-- Quattro livelli di difficoltà: Stagista, Assessore, Sindaco, Trenord in ritardo.
-- Nove municipi (da M1 a M9), ciascuno con 14 statistiche.
-- Indicatori: E (ambiente), S (sociale), G (governance), circolarità e ruota R a sei dimensioni. Si tratta di indici semplificati utilizzati nel gioco, non di dati ufficiali.
-- Per vincere, al termine di Q4 2030, bisogna raggiungere almeno 65 punti in E, S e G e almeno 60 punti in circolarità.
-- Si perde quando il consenso raggiunge 0 o scende sotto 0, oppure quando il budget scende sotto -150 M€.
-- Ogni affermazione a carattere educativo rimanda a una fonte presente in `docs/SOURCES.md`. Gli elementi non verificati sono contrassegnati con "da verificare" oppure "ipotesi di gioco".
-- Obiettivi: 22 condizioni logiche pure definite in `js/data-encyclopedia.js`; le relative finestre popup vengono mostrate una alla volta.
-
-## Modificare i dati e il bilanciamento
-
-- **Bilanciamento**: tutti i parametri di configurazione si trovano in `M4R.CONFIG` (`js/config.js`). Comprendono parametri di difficoltà, `gainMultiplier` e `negativeMultiplier` per ruolo, divisori del ciclo di circolarità, voti (`GRADES`), modalità (`MODES`), tempi e limiti dei minigiochi (`MINIGAMES`). Non inserire valori di bilanciamento direttamente nel motore o nei file dei dati.
-- **Parametro di difficoltà**: `C.DIFFICULTIES[x].gainMultiplier` moltiplica gli incrementi positivi degli indicatori ottenuti tramite le azioni, in base al ruolo. È la principale leva di bilanciamento della FASE 4 e non modifica costi, manutenzione, decadimento o soglie.
-- **Contenuti**: eventi, azioni, fonti e voci dell'enciclopedia sono strutturati come semplici dati. I modelli da copiare e incollare e le relative regole sono disponibili in `docs/TEAM_GUIDE.md`.
-- Dopo ogni modifica, esegui i test. La tabella dei bot mostra le percentuali di vittoria rispetto agli obiettivi previsti:
-  - Greedy: Stagista 60-80%, Assessore 35-55%, Sindaco 15-30%, Trenord in ritardo 3-10%.
-  - Random: meno del 5%.
-
-## Test
-
-Esegui i controlli con Node:
-
-```bash
+```
 node tests/sim.js
 ```
 
-Se Node non è installato, puoi utilizzare Bun per eseguire lo stesso file:
+When Node is not installed, Bun runs the same file:
 
-```bash
+```
 bun tests/sim.js
 ```
 
-`tests/sim.js` carica gli script nello stesso ordine di `index.html` e verifica:
+`tests/sim.js` loads the scripts in the same order as `index.html` and checks: shell and script order, pure-file rules, config pins, RNG, data lists (actions, events, encyclopedia, cases, futures, achievements), engine pipeline and invariants, save/load, settings and text, bots (1000 full games per difficulty, random and greedy, plus reckless runs), report builders, minigame data and QA greps. `M4R_GAMES=200` runs fewer games while tuning.
 
-- Struttura dell'interfaccia e ordine degli script.
-- Regole relative ai file puri.
-- Parametri di configurazione bloccati.
-- RNG (generatore di numeri casuali).
-- Elenchi dei dati (azioni, eventi, enciclopedia, casi reali, concetti futuri e obiettivi).
-- Pipeline del motore di gioco e invarianti.
-- Salvataggio e caricamento.
-- Impostazioni e testi.
-- Bot (1000 partite complete per ogni difficoltà, sia casuali sia greedy, oltre alle partite reckless).
-- Generatori di report.
-- Dati dei minigiochi e controlli QA tramite espressioni di ricerca.
+## Deploy on GitHub Pages
 
-Per eseguire un numero ridotto di partite durante il bilanciamento, utilizza:
+1. Push the folder to a GitHub repository (the default branch is `main`).
+2. Open Settings > Pages > Deploy from a branch, select `main` and the root folder `/`.
+3. The empty `.nojekyll` file at the root keeps Jekyll off.
+4. The site is served at `https://<user>.github.io/<repo>/`.
 
-```bash
-M4R_GAMES=200 node tests/sim.js
-```
+All `localStorage` keys start with `m4r:` (`m4r:auto`, `m4r:slot:1..3`, `m4r:settings`). No absolute URLs, no leading-slash paths, no remote requests.
 
-## Font
+## Fonts
 
-I file presenti in `fonts/` contengono sottoinsiemi di font `.woff2` ospitati localmente e distribuiti con licenze open source:
+The files in `fonts/` are self-hosted `.woff2` subsets under open licenses: Anton (OFL 1.1), Permanent Marker (Apache 2.0) and Space Mono (OFL 1.1). The license texts are next to the font files. See `fonts/README.txt`.
 
-- Anton (OFL 1.1).
-- Permanent Marker (Apache 2.0).
-- Space Mono (OFL 1.1).
+## Credits
 
-I testi completi delle licenze si trovano accanto ai rispettivi file dei font.
-
-Per ulteriori informazioni, consulta `fonts/README.txt`.
-
-## Crediti
-
-Le fonti sono elencate in `docs/SOURCES.md`.
-
-Le ispirazioni provenienti da altri media compaiono esclusivamente come titoli nella finestra di dialogo "Casi reali".
-
-Il gioco è un progetto scolastico e i dati utilizzati hanno carattere indicativo.
+Sources: see `docs/SOURCES.md`. Cross-media inspirations appear only as titles, in the "Casi reali" dialog. The game is a school project; the data are indicative.

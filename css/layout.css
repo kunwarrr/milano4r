@@ -71,9 +71,11 @@ figure {
   overflow: hidden;
 }
 
-/* HUD: brand, turn, resource chips */
+/* HUD: brand, turn, resource chips. It stays above the stage and panel so it is always visible and clickable. */
 .hud {
   grid-area: hud;
+  position: relative;
+  z-index: 50;
   min-width: 0;
   display: flex;
   flex-wrap: wrap;
@@ -126,6 +128,8 @@ figure {
 /* Panel: city dossier, scrolls on its own */
 .panel {
   grid-area: panel;
+  position: relative;
+  z-index: 10;
   min-width: 0;
   min-height: 0;
   display: flex;

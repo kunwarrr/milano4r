@@ -352,8 +352,6 @@
       SETTINGS_KEY: "settings",
       DEFAULT_SETTINGS: {
         sensitiveEvents: true,
-        profMode: false,
-        trashLevel: "medium",
         noFlash: false,
         musicVolume: 0.6,
         sfxVolume: 0.8,

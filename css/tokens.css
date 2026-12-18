@@ -124,6 +124,8 @@
   --border-heavy: var(--border-w-heavy) solid var(--ink);
 
   /* Surface colours used by panels, chips and banners */
+  --yellow: var(--hi);
+  --white: #ffffff;
   --surface: var(--paper);
   --surface-strong: #ffffff;
   --surface-muted: color-mix(in srgb, var(--paper) 70%, var(--ink) 8%);
@@ -154,6 +156,8 @@
   color-scheme: dark;
   --paper: #1d1a15;
   --ink: #f3ead3;
+  --yellow: var(--hi);
+  --white: #2e2920;
   --surface: #26221b;
   --surface-strong: #2e2920;
   --surface-muted: #221e18;
@@ -167,6 +171,8 @@
 :root[data-contrast="high"] {
   --paper: #ffffff;
   --ink: #000000;
+  --yellow: var(--hi);
+  --white: #ffffff;
   --surface: #ffffff;
   --surface-strong: #ffffff;
   --surface-muted: #f2f2f2;

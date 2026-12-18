@@ -55,7 +55,7 @@ Open `js/data-events.js` (base events) or `js/data-events-trend.js` (trend event
 Rules:
 
 - `negative` events are drawn only when the difficulty's negative roll succeeds; keep at least one `positive` or `neutral` alternative for every new negative event.
-- Sensitive events (tag them exactly as the existing ones do, see `data-events.js`) are hidden by Modalità prof and by the "Eventi sensibili" setting.
+- Sensitive events (tag them exactly as the existing ones do, see `data-events.js`) are hidden by the "Eventi sensibili" setting.
 - Every stat key, resource key and faction id must already exist in `M4R.CONFIG` / `M4R.DATA.FACTIONS`. Do not add keys in the data file.
 - Keep `text` and `outcome` short: two lines at most on a phone screen.
 - Run the tests: the suite checks ids, unique titles, sources, `sourceStatus` and that every faction id exists.

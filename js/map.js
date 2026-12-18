@@ -700,7 +700,7 @@
     return Math.min(CARS_PER_ROUTE_MAX, 2 + Math.floor((traffic - 25) / 14));
   }
 
-  /* Cars move and are visible only when animation is allowed (no-flash, prof mode and reduced motion pause them). */
+  /* Cars move and are visible only when animation is allowed (no-flash and reduced motion pause them). */
   function carsPaused() {
     if (view.reducedMotion) {
       return true;
@@ -713,7 +713,7 @@
       return true;
     }
     const root = doc.documentElement;
-    return root.getAttribute("data-prof") === "true" || root.getAttribute("data-noflash") === "true";
+    return root.getAttribute("data-noflash") === "true";
   }
 
   function placeCar(car, road) {
