@@ -122,7 +122,12 @@
     { name: "Integratore Anti-Traffico", note: "Due pastiglie e l'Area C sparisce" },
     { name: "Parcheggio Aromatizzato", note: "Profumo di asfalto in ogni stallo" },
     { name: "Smartphone del Sindaco", note: "Batteria al 3%, promesse al 99%" },
-    { name: "Aria Condizionata Etica", note: "Butta fuori il caldo, dentro il dubbio" }
+    { name: "Aria Condizionata Etica", note: "Butta fuori il caldo, dentro il dubbio" },
+    { name: "Spritz Analcolico Sostenibile", note: "Aperitivo con bilancio in pareggio" },
+    { name: "Buca di Quartiere Doc", note: "Percorso turistico tra le voragini" },
+    { name: "Gabbiano con Panino", note: "Testimonial ufficiale del verde pubblico" },
+    { name: "Monopattino Turbo", note: "Parcheggio creativo incluso" },
+    { name: "Caffè del Consiglio", note: "Tiepido come un ordine del giorno" }
   ];
   const FEED_USERS = [
     "MilanoQuotidiana", "Voce del Municipio", "Il Graffio", "Cronaca in Bici", "Tram 14 Live", "Comitato del Balcone",
@@ -318,6 +323,14 @@
     app.feed = [];
     app.headline = "";
     app.chatCount = 0;
+    const memeCaption = byId("meme-caption");
+    if (memeCaption) {
+      memeCaption.textContent = "Il meme del turno arriva qui.";
+    }
+    const liveInput = byId("live-input");
+    if (liveInput) {
+      liveInput.value = "";
+    }
     const list = byId("live-chat");
     if (list) {
       clear(list);
@@ -431,7 +444,7 @@
       return { text: "C'è un evento in sospeso: aprilo e scegli una risposta.", targetId: "btn-pending-event" };
     }
     if (!actionsTakenThisTurn(state)) {
-      return { text: "Scegli un municipio sulla mappa, poi apri Azioni e avvia un intervento.", targetId: "rail-actions" };
+      return { text: "Scegli un municipio sulla mappa, poi apri l'albero delle azioni e avvia un intervento.", targetId: "btn-tech-tree" };
     }
     return { text: "Turno pronto: premi Fine turno per vedere gli effetti delle tue scelte.", targetId: "btn-end-turn" };
   }
@@ -711,11 +724,38 @@
     void ind;
   }
 
+  /* Picks a random template from a text pool and fills the placeholders. */
+  function renderRandomTemplate(pool, state) {
+    if (!Array.isArray(pool) || pool.length === 0 || !state) {
+      return "";
+    }
+    const tpl = pool[Math.floor(Math.random() * pool.length) % pool.length];
+    return M4R.TEXT.renderTemplate(tpl, socialVars(state));
+  }
+
+  /* Re-rolls the meme of the turn: a small, funny interaction in the Social panel. */
+  function generateMeme() {
+    const caption = byId("meme-caption");
+    if (!caption || !app.state) {
+      return;
+    }
+    const pool = M4R.TEXT && M4R.TEXT.MEME_TEMPLATES ? M4R.TEXT.MEME_TEMPLATES : [];
+    caption.textContent = renderRandomTemplate(pool, app.state);
+    caption.classList.remove("is-new");
+    void caption.offsetWidth;
+    caption.classList.add("is-new");
+    announce("Meme del turno aggiornato.");
+  }
+
   /* Adds fresh posts and a new clickbait headline for the turn. */
   function updateFeedForTurn(state) {
     const ind = app.indicators || M4R.ENGINE.computeIndicators(state);
     const facts = socialFacts(state, ind);
     refreshHeadline(state, ind);
+    const memeCaption = byId("meme-caption");
+    if (memeCaption && M4R.TEXT && M4R.TEXT.MEME_TEMPLATES) {
+      memeCaption.textContent = renderRandomTemplate(M4R.TEXT.MEME_TEMPLATES, state);
+    }
     const count = 1 + (Math.random() < C.TEXT.TRASH_DENSITY[effectiveTrash()] ? 2 : 0);
     for (let i = 0; i < count; i++) {
       const post = makePost(state, facts);
@@ -744,12 +784,40 @@
       item.appendChild(head);
       item.appendChild(make("p", "social-post-text", post.text));
       const actions = make("div", "social-post-actions");
-      const like = make("span", "social-metric is-drift", "Mi piace " + post.likes);
+      const like = make("button", "social-metric social-btn", "Mi piace " + post.likes);
+      like.type = "button";
+      like.setAttribute("aria-pressed", "false");
       globalThis.setTimeout(function () { like.textContent = "Mi piace " + (post.likes + Math.floor(Math.random() * 9)); }, 900);
-      const dislike = make("span", "social-metric", "Non mi piace " + post.dislikes);
+      const dislike = make("button", "social-metric social-btn", "Non mi piace " + post.dislikes);
+      dislike.type = "button";
+      dislike.setAttribute("aria-pressed", "false");
       globalThis.setTimeout(function () { dislike.textContent = "Non mi piace " + (post.dislikes + Math.floor(Math.random() * 5)); }, 1300);
-      const share = make("span", "social-metric", "Condivisioni " + post.shares);
-      globalThis.setTimeout(function () { share.textContent = "Condivisioni " + (post.shares + Math.floor(Math.random() * 4)); }, 1700);
+      const share = make("button", "social-metric social-btn", "Condividi " + post.shares);
+      share.type = "button";
+      globalThis.setTimeout(function () { share.textContent = "Condividi " + (post.shares + Math.floor(Math.random() * 4)); }, 1700);
+      like.addEventListener("click", function () {
+        const pressed = like.getAttribute("aria-pressed") === "true";
+        like.setAttribute("aria-pressed", pressed ? "false" : "true");
+        like.classList.toggle("is-active", !pressed);
+        post.likes += pressed ? -1 : 1;
+        like.textContent = "Mi piace " + post.likes;
+        if (!pressed) {
+          announce("Mi piace aggiunto. Il quartiere se ne ricorderà.");
+        }
+      });
+      dislike.addEventListener("click", function () {
+        const pressed = dislike.getAttribute("aria-pressed") === "true";
+        dislike.setAttribute("aria-pressed", pressed ? "false" : "true");
+        dislike.classList.toggle("is-active", !pressed);
+        post.dislikes += pressed ? -1 : 1;
+        dislike.textContent = "Non mi piace " + post.dislikes;
+      });
+      share.addEventListener("click", function () {
+        post.shares += 1;
+        share.textContent = "Condividi " + post.shares;
+        share.classList.add("is-active");
+        announce("Post condiviso. Il meme corre più veloce del tram.");
+      });
       actions.appendChild(like);
       actions.appendChild(dislike);
       actions.appendChild(share);
@@ -810,6 +878,49 @@
       const labels = { happy: "Collegamento stabile, sorriso di ordinanza.", screaming: "Audio disturbato e urla in diretta.", despair: "Il sindaco cerca conforto in chat.", smug: "Sguardo soddisfatto. Dati non proprio limpidissimi." };
       caption.textContent = labels[astate] || "Webcam del sindaco";
     }
+  }
+
+  /* Adds a player message to the live chat and triggers a funny auto-reply. */
+  function sendLiveMessage() {
+    const input = byId("live-input");
+    const list = byId("live-chat");
+    if (!input || !list || !app.state) {
+      return;
+    }
+    const text = String(input.value || "").trim().slice(0, 80);
+    if (!text) {
+      return;
+    }
+    const mine = make("li", "live-msg is-mine");
+    mine.appendChild(make("span", "live-msg-user", "Sindaco"));
+    mine.appendChild(globalThis.document.createTextNode(text));
+    list.appendChild(mine);
+    input.value = "";
+    while (list.children.length > C.TEXT.CHAT_DOM_CAP) {
+      list.removeChild(list.firstChild);
+    }
+    list.scrollTop = list.scrollHeight;
+    globalThis.setTimeout(function () {
+      const current = byId("live-chat");
+      if (!current || !app.state) {
+        return;
+      }
+      const pool = M4R.TEXT && M4R.TEXT.LIVE_REPLIES ? M4R.TEXT.LIVE_REPLIES : [];
+      const reply = renderRandomTemplate(pool, app.state);
+      if (!reply) {
+        return;
+      }
+      const vars = liveVars();
+      const item = make("li", "live-msg");
+      item.appendChild(make("span", "live-msg-user", vars.user));
+      item.appendChild(globalThis.document.createTextNode(reply));
+      current.appendChild(item);
+      while (current.children.length > C.TEXT.CHAT_DOM_CAP) {
+        current.removeChild(current.firstChild);
+      }
+      current.scrollTop = current.scrollHeight;
+    }, 650);
+    announce("Messaggio inviato in chat.");
   }
 
   function liveVars() {
@@ -1012,8 +1123,9 @@
     if (Math.random() > 0.22 * density) {
       return;
     }
-    const vars = socialVars(app.state);
-    text.textContent = "Un cittadino di " + vars.municipio + " ha appena scoperto " + vars.stat + ". Vuole saperne di più.";
+    const popupPool = M4R.TEXT && M4R.TEXT.POPUP_TEMPLATES ? M4R.TEXT.POPUP_TEMPLATES : [];
+    const popupText = renderRandomTemplate(popupPool, app.state);
+    text.textContent = popupText || "Un cittadino di " + socialVars(app.state).municipio + " ha appena scoperto " + socialVars(app.state).stat + ". Vuole saperne di più.";
     popup.hidden = false;
     if (app.popupTimer !== null) {
       globalThis.clearTimeout(app.popupTimer);
@@ -1279,9 +1391,9 @@
     }
     clear(list);
     if (app.selectedId) {
-      targetText.textContent = "Municipio scelto: " + municipioLabel(app.selectedId) + ". Le azioni cittadine valgono su tutta la città.";
+      targetText.textContent = "Municipio scelto: " + municipioLabel(app.selectedId) + ". Ogni azione vale solo per quel municipio.";
     } else {
-      targetText.textContent = "Seleziona un municipio sulla mappa. Le azioni cittadine valgono su tutta la città.";
+      targetText.textContent = "Seleziona un municipio sulla mappa. Ogni azione vale solo per quel municipio.";
     }
     const pendingButton = byId("btn-pending-event");
     if (pendingButton) {
@@ -1310,7 +1422,7 @@
 
       const cost = M4R.ENGINE.effectiveActionCost(app.state, action, app.selectedId);
       const metaParts = [];
-      metaParts.push("Costo " + numberText(cost) + " M€" + (isCity ? " (x" + C.ACTION.CITY_COST_MULTIPLIER + " città)" : ""));
+      metaParts.push("Costo " + numberText(cost) + " M€");
       metaParts.push("Durata " + action.duration + (action.duration === 1 ? " turno" : " turni"));
       metaParts.push("Manutenzione " + numberText(action.upkeep) + " M€/turno");
       if (action.rpCost > 0) {
@@ -1335,7 +1447,7 @@
       if (badgeText) {
         footer.appendChild(make("span", "chip " + (action.sourceStatus === "to-verify" ? "chip-verify" : "chip-hypothesis"), badgeText));
       }
-      const startButton = make("button", "btn btn-small", isCity ? "Avvia su tutta la città" : "Avvia");
+      const startButton = make("button", "btn btn-small", "Avvia nel municipio");
       startButton.type = "button";
       startButton.disabled = code !== "ok";
       if (code !== "ok") {
@@ -2920,17 +3032,30 @@
     return tiers;
   }
 
-  function actionTreeState(action) {
-    if (app.state.flags["built_" + action.id]) {
-      return "done";
+  function actionTreeState(action, municipioId) {
+    const municipio = findStateMunicipio(municipioId);
+    if (!municipio) {
+      return "locked";
+    }
+    for (const work of municipio.built) {
+      if (work.actionId === action.id) {
+        return "done";
+      }
     }
     for (const project of app.state.projects) {
-      if (project.actionId === action.id) {
+      if (project.actionId === action.id && project.municipioId === municipioId) {
         return "active";
       }
     }
     for (const prereqId of action.prerequisites) {
-      if (!app.state.flags["built_" + prereqId]) {
+      let builtHere = false;
+      for (const work of municipio.built) {
+        if (work.actionId === prereqId) {
+          builtHere = true;
+          break;
+        }
+      }
+      if (!builtHere) {
         return "locked";
       }
     }
@@ -2957,7 +3082,7 @@
         if (action.branch !== branch) {
           continue;
         }
-        const stateName = actionTreeState(action);
+        const stateName = actionTreeState(action, localTarget);
         const node = make("button", "tech-node tech-node--" + stateName + " tech-branch--" + branch + (action.flagship ? " tech-node--flagship" : ""));
         node.type = "button";
         node.setAttribute("data-action-id", action.id);
@@ -2965,7 +3090,7 @@
         node.style.gridColumn = String(b + 1);
         node.style.gridRow = String(tiers[action.id] + 2);
         node.title = action.desc;
-        const target = action.effects.target === "city" ? "city" : localTarget;
+        const target = localTarget;
         const cost = M4R.ENGINE.effectiveActionCost(app.state, action, target);
         const metaParts = [];
         if (action.flagship) {
@@ -3054,7 +3179,7 @@
     if (!action) {
       return;
     }
-    const target = action.effects.target === "city" ? "city" : (select && select.value ? select.value : app.selectedId);
+    const target = select && select.value ? select.value : app.selectedId;
     try {
       M4R.ENGINE.applyAction(app.state, actionId, target);
       M4R.SAVE.autosave(app.state);
@@ -3411,7 +3536,14 @@
       announce("Guida attiva: il controllo da usare è evidenziato.");
     });
     on("btn-tech-tree", openTechTree);
-    on("rail-actions", openTechTree);
+    on("btn-meme", generateMeme);
+    const liveForm = byId("live-form");
+    if (liveForm) {
+      liveForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        sendLiveMessage();
+      });
+    }
     on("btn-tree-close", function () {
       closeDialog("dialog-techtree");
     });

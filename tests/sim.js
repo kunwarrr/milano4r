@@ -556,11 +556,14 @@ function expectedDelta(municipio, act, statKey, difficulty, mods, beforeStat) {
     if (loop) {
       delta *= 1 + C.ACTION_PIPELINE.CLOSED_LOOP_BONUS;
     }
+    delta *= C.ACTION_PIPELINE.LOCAL_FOCUS_MULTIPLIER;
     delta *= difficulty.gainMultiplier;
   } else if (delta < 0) {
     delta *= difficulty.negativeMultiplier;
   }
-  return delta;
+  const start = beforeStat !== undefined ? beforeStat : municipio.stats[statKey];
+  const end = Math.min(C.STAT_MAX, Math.max(C.STAT_MIN, start + delta));
+  return end - start;
 }
 
 group("ENGINE.applyAction and effect pipeline", function () {
@@ -660,11 +663,11 @@ group("ENGINE.applyAction and effect pipeline", function () {
   eq(ENGINE.maxProjects(blocked), 4, "Nadia Ferri grants a fourth slot");
   eq(ENGINE.checkAction(blocked, "reduce_zone_30", "M4"), "ok", "fourth project allowed with advisor");
 
-  /* city-wide flagship costs 3x and applies deltas to every municipality */
+  /* flagship actions stay local: they apply only to the selected municipality */
   const city = ENGINE.createInitialState("stagista", "act-7", "standard");
   const flagship = ENGINE.findAction("flagship_biofilica");
-  eq(flagship.effects.target, "city", "flagship is city-wide");
-  approx(ENGINE.effectiveActionCost(city, flagship, "M1"), flagship.cost * C.ACTION.CITY_COST_MULTIPLIER, "city cost is 3x");
+  eq(flagship.effects.target, "city", "flagship keeps its city label in data");
+  approx(ENGINE.effectiveActionCost(city, flagship, "M1"), flagship.cost, "local flagship costs base price");
   ok(flagship.cost >= 100 && flagship.cost <= 150, "flagship base cost in 100-150");
   const beforeTrees = city.municipi.map(function (m) { return m.stats.trees3; });
   city.resources.rp = 2;
@@ -673,8 +676,19 @@ group("ENGINE.applyAction and effect pipeline", function () {
   }
   ENGINE.applyAction(city, "flagship_biofilica", "M1");
   for (let i = 0; i < city.municipi.length; i++) {
-    ok(city.municipi[i].stats.trees3 > beforeTrees[i], "city action raises trees3 in " + city.municipi[i].id);
+    const id = city.municipi[i].id;
+    if (id === "M1") {
+      ok(city.municipi[i].stats.trees3 > beforeTrees[i], "flagship action raises trees3 in the selected municipality");
+    } else {
+      approx(city.municipi[i].stats.trees3, beforeTrees[i], "flagship action leaves other municipalities alone (" + id + ")");
+    }
   }
+  const otherPrereq = ENGINE.createInitialState("stagista", "act-7b", "standard");
+  otherPrereq.resources.rp = 2;
+  for (const prereqId of flagship.prerequisites) {
+    otherPrereq.municipi[0].built.push({ actionId: prereqId, completedTurn: 0, upkeep: 2, electric: false, maintains: [] });
+  }
+  eq(ENGINE.checkAction(otherPrereq, "flagship_biofilica", "M2"), "prerequisites", "prerequisites are checked per municipality");
 
   /* faction block below -60 and hostile event trigger */
   const hostile = ENGINE.createInitialState("sindaco", "act-8", "standard");
@@ -1358,14 +1372,20 @@ group("ENGINE factions, advisors, events, missions", function () {
   ok(ENGINE.assertInvariants(flow), "state valid after an event choice");
   assert.throws(function () { ENGINE.resolvePendingEventChoice(flow, 0, 0); }, /Nessun evento|Evento/, "no pending interactive event to resolve");
 
-  /* city scope applies stat deltas to every municipality, target scope to one */
+  /* every event applies stat deltas to one municipality, never to all */
   const cityEvent = ENGINE.createInitialState("sindaco", "scope-1", "standard");
   const cityBefore = cityEvent.municipi.map(function (m) { return { water: m.stats.water, satisfaction: m.stats.satisfaction }; });
   const cityConsensus = cityEvent.resources.consensus;
   ENGINE.applyEventChoice(cityEvent, "ev_drought_po", 0, null);
   for (let i = 0; i < cityEvent.municipi.length; i++) {
-    approx(cityEvent.municipi[i].stats.water, Math.min(100, cityBefore[i].water + 1), "city event water in " + cityEvent.municipi[i].id);
-    approx(cityEvent.municipi[i].stats.satisfaction, Math.max(0, cityBefore[i].satisfaction - 2), "city event satisfaction in " + cityEvent.municipi[i].id);
+    const id = cityEvent.municipi[i].id;
+    if (id === "M1") {
+      approx(cityEvent.municipi[i].stats.water, Math.min(100, cityBefore[i].water + 1), "city event water in the fallback municipality");
+      approx(cityEvent.municipi[i].stats.satisfaction, Math.max(0, cityBefore[i].satisfaction - 2), "city event satisfaction in the fallback municipality");
+    } else {
+      approx(cityEvent.municipi[i].stats.water, cityBefore[i].water, "city event leaves water alone in " + id);
+      approx(cityEvent.municipi[i].stats.satisfaction, cityBefore[i].satisfaction, "city event leaves satisfaction alone in " + id);
+    }
   }
   approx(cityEvent.resources.consensus, cityConsensus - 1, "city event resource delta");
   const targetEvent = ENGINE.createInitialState("sindaco", "scope-2", "standard");
@@ -1623,9 +1643,6 @@ function chooseReckless(state) {
     if (!NEG_ACTIONS[action.id]) {
       return false;
     }
-    if (action.effects.target === "city") {
-      return ENGINE.checkAction(state, action.id, null) === "ok";
-    }
     return state.municipi.some(function (m) { return ENGINE.checkAction(state, action.id, m.id) === "ok"; });
   });
   for (const advisorId of ["nadia_ferri", "toto_mancuso", "ada_consoli"]) {
@@ -1637,7 +1654,7 @@ function chooseReckless(state) {
   for (let step = 0; step < slots; step++) {
     let worst = null;
     for (const action of M4R.DATA.ACTIONS) {
-      const targets = action.effects.target === "city" ? [null] : state.municipi.map(function (m) { return m.id; });
+      const targets = state.municipi.map(function (m) { return m.id; });
       for (const target of targets) {
         if (ENGINE.checkAction(state, action.id, target) !== "ok") {
           continue;
@@ -1671,7 +1688,7 @@ function botTurn(state, kind) {
         break;
       }
       const action = RNG.pick(state, M4R.DATA.ACTIONS);
-      const target = action.effects.target === "city" ? null : RNG.pick(state, state.municipi).id;
+      const target = RNG.pick(state, state.municipi).id;
       if (ENGINE.checkAction(state, action.id, target) === "ok") {
         ENGINE.applyAction(state, action.id, target);
       }
@@ -1706,12 +1723,6 @@ function botTurn(state, kind) {
             }
           }
         }
-        if (action.effects.target === "city") {
-          if (ENGINE.checkAction(state, action.id, null) === "ok") {
-            consider(tier, action, null, scoreAction(state, action, null, gaps));
-          }
-          continue;
-        }
         for (const municipio of state.municipi) {
           if (ENGINE.checkAction(state, action.id, municipio.id) !== "ok") {
             continue;
@@ -1738,7 +1749,7 @@ function indicatorGaps(state) {
     E: 1 + Math.max(0, C.WIN.E_MIN - ind.E) / 5,
     S: 1 + Math.max(0, C.WIN.S_MIN - ind.S) / 5,
     G: 1 + Math.max(0, C.WIN.G_MIN - ind.G) / 5,
-    C: 1.2 + Math.max(0, C.WIN.CIRCULARITY_MIN - ind.circularity) / 5,
+    C: 6 + Math.max(0, C.WIN.CIRCULARITY_MIN - ind.circularity) / 5,
     fiscalOpen: 50 + state.resources.budget / 10 < 100
   };
 }
@@ -1746,12 +1757,12 @@ function indicatorGaps(state) {
 /* Scores an action by its estimated gain on the E, S, G and circularity thresholds. */
 function scoreAction(state, action, municipioId, gaps) {
   const muni = municipioId ? state.municipi.filter(function (m) { return m.id === municipioId; })[0] : null;
-  const isCity = action.effects.target === "city";
   let totalPop = 0;
   for (const m of state.municipi) {
     totalPop += m.population;
   }
-  const share = isCity || !muni ? 1 : muni.population / totalPop;
+  const share = 1;
+  void totalPop;
   let score = 0;
   for (const statKey of Object.keys(action.effects.deltas)) {
     let delta = action.effects.deltas[statKey];

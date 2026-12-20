@@ -1364,6 +1364,29 @@ textarea {
   box-shadow: var(--shadow-hard-sm);
 }
 
+.meme-box {
+  display: grid;
+  gap: var(--s2);
+  margin: 0 0 var(--s2);
+  padding: var(--s2);
+  border: var(--border-bold);
+  background: var(--hi);
+  box-shadow: var(--shadow-hard-sm);
+  transform: rotate(-1deg);
+}
+
+.meme-caption {
+  margin: 0;
+  font-family: var(--font-marker);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-tight);
+  overflow-wrap: anywhere;
+}
+
+.meme-caption.is-new {
+  animation: m4r-pop var(--dur-mid) var(--ease-pop) both;
+}
+
 .social-feed {
   list-style: none;
   display: grid;
@@ -1415,6 +1438,49 @@ textarea {
 
 .social-metric.is-drift {
   animation: m4r-drift var(--dur-slow) var(--ease-out) both;
+}
+
+.social-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--s1) var(--s2);
+  font: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.social-btn.is-active {
+  background: var(--hi);
+  border-color: var(--ink);
+}
+
+.live-input-row {
+  display: flex;
+  gap: var(--s2);
+  align-items: stretch;
+}
+
+.live-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s1) var(--s2);
+  border: var(--border);
+  background: var(--surface-strong);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-2xs);
+}
+
+.live-input-row .btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+}
+
+.live-msg.is-mine {
+  padding: 0 var(--s1);
+  background: var(--hi);
+  border-left: 4px solid var(--ink);
 }
 
 /* ---------- PHASE 3: live panel, webcam avatar and chat ---------- */

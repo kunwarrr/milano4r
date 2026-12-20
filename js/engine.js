@@ -409,6 +409,7 @@
       delta *= 1 + C.ACTION_PIPELINE.CLOSED_LOOP_BONUS;
     }
     if (delta > 0) {
+      delta *= C.ACTION_PIPELINE.LOCAL_FOCUS_MULTIPLIER;
       delta *= difficulty.gainMultiplier;
     }
     if (delta < 0) {
@@ -491,9 +492,6 @@
 
   function effectiveActionCost(state, action, municipioId) {
     let cost = action.cost;
-    if (action.effects.target === "city") {
-      cost *= C.ACTION.CITY_COST_MULTIPLIER;
-    }
     if (C.ACTION.DISCOUNT_BRANCHES.indexOf(action.branch) !== -1) {
       const discount = clamp(
         state.resources.materials / C.CIRCULAR_LOOP.DISCOUNT_MATERIALS_DIVISOR,
@@ -505,12 +503,14 @@
     return cost;
   }
 
-  function isCompleted(state, actionId) {
-    for (const municipio of state.municipi) {
-      for (const work of municipio.built) {
-        if (work.actionId === actionId) {
-          return true;
-        }
+  function isCompleted(state, actionId, municipioId) {
+    const municipio = findMunicipio(state, municipioId);
+    if (!municipio) {
+      return false;
+    }
+    for (const work of municipio.built) {
+      if (work.actionId === actionId) {
+        return true;
       }
     }
     return false;
@@ -541,7 +541,8 @@
       return "unknownAction";
     }
     const isCity = action.effects.target === "city";
-    if (!isCity && !findMunicipio(state, municipioId)) {
+    void isCity;
+    if (!findMunicipio(state, municipioId)) {
       return "unknownMunicipio";
     }
     if (state.projects.length >= maxProjects(state)) {
@@ -551,7 +552,7 @@
       return "factionBlock";
     }
     for (const prerequisite of action.prerequisites) {
-      if (!isCompleted(state, prerequisite)) {
+      if (!isCompleted(state, prerequisite, municipioId)) {
         return "prerequisites";
       }
     }
@@ -620,7 +621,7 @@
     return record;
   }
 
-  /* Starts an action on one municipality, or on the whole city for city-wide actions. */
+  /* Starts an action on the selected municipality; every effect stays local. */
   function applyAction(state, actionId, municipioId) {
     const code = checkAction(state, actionId, municipioId);
     if (code !== "ok") {
@@ -630,7 +631,7 @@
         unknownMunicipio: "Municipio sconosciuto: " + municipioId,
         maxProjects: "Troppi cantieri aperti: completane uno prima.",
         factionBlock: "Un potere forte blocca questa categoria di azioni.",
-        prerequisites: "Manca un'azione prerequisito.",
+        prerequisites: "Manca un'azione prerequisito in questo municipio.",
         rp: "Punti ricerca insufficienti.",
         budget: "Budget insufficiente."
       };
@@ -638,14 +639,13 @@
     }
     const difficulty = C.DIFFICULTIES[state.difficulty];
     const action = findAction(actionId);
-    const isCity = action.effects.target === "city";
-    const targetId = isCity ? "city" : municipioId;
+    const targetId = municipioId;
     const cost = effectiveActionCost(state, action, municipioId);
     state.resources.budget -= cost;
     state.resources.rp -= action.rpCost;
 
     const record = { cost: cost, rpCost: action.rpCost, stats: {}, resources: {}, factions: {} };
-    const targets = isCity ? state.municipi : [findMunicipio(state, municipioId)];
+    const targets = [findMunicipio(state, municipioId)];
     for (const municipio of targets) {
       record.stats[municipio.id] = {};
       for (const statKey of Object.keys(action.effects.deltas)) {
@@ -827,13 +827,11 @@
     const choice = hasChoices ? event.choices[clamp(choiceIndex, 0, event.choices.length - 1)] : null;
     const effects = choice ? choice.effects : event.effects;
     const scope = event.scope || (effects && effects.target) || "city";
-    let targetId = "city";
-    if (scope !== "city") {
-      const allowed = event.conditions && Array.isArray(event.conditions.municipi) && event.conditions.municipi.length > 0 ? event.conditions.municipi : null;
-      const chosen = municipioId && findMunicipio(state, municipioId) ? municipioId : null;
-      const fallback = allowed ? allowed[0] : state.municipi[0].id;
-      targetId = chosen || fallback;
-    }
+    const allowed = event.conditions && Array.isArray(event.conditions.municipi) && event.conditions.municipi.length > 0 ? event.conditions.municipi : null;
+    const chosen = municipioId && findMunicipio(state, municipioId) ? municipioId : null;
+    const fallback = allowed ? allowed[0] : state.municipi[0].id;
+    const targetId = chosen || fallback;
+    void scope;
     const record = { stats: {}, resources: {}, factions: {}, flags: {} };
     if (choice && typeof choice.cost === "number" && choice.cost > 0) {
       state.resources.budget -= choice.cost;
@@ -844,7 +842,7 @@
         state.flags[flagName] = choice.effects.flags[flagName];
       }
     }
-    const block = applyEffectsBlock(state, effects, targetId, scope, difficulty);
+    const block = applyEffectsBlock(state, effects, targetId, "target", difficulty);
     record.stats = block.stats;
     record.resources = block.resources;
     record.factions = block.factions;
@@ -853,7 +851,7 @@
       schedulePendingEvent(state, {
         id: choice.chain.id,
         dueTurn: state.turn + (choice.chain.afterTurns || 0),
-        municipioId: scope === "city" ? null : targetId,
+        municipioId: targetId,
         effects: choice.chain.effects || null,
         sources: choice.chain.sources || []
       });
@@ -897,8 +895,7 @@
 
   /* Adds a drawn event to pendingEvents and waits for the player's choice. */
   function queueDrawnEvent(state, event) {
-    const scope = event.scope || "city";
-    const targetId = scope === "target" ? pickEventTarget(state, event) : null;
+    const targetId = pickEventTarget(state, event);
     state.pendingEvents.push({
       id: event.id,
       dueTurn: state.turn,
@@ -908,7 +905,7 @@
       interactive: true,
       choiceIndex: null
     });
-    state.log.push({ turn: state.turn, kind: "eventDrawn", id: event.id, target: targetId || "city" });
+    state.log.push({ turn: state.turn, kind: "eventDrawn", id: event.id, target: targetId });
     return event;
   }
 
@@ -1002,7 +999,7 @@
         effects = event.effects || null;
       }
       if (effects) {
-        const block = applyEffectsBlock(state, effects, entry.municipioId, entry.municipioId ? "target" : "city", difficulty);
+        const block = applyEffectsBlock(state, effects, entry.municipioId || state.municipi[0].id, "target", difficulty);
         record.stats = block.stats;
         record.resources = block.resources;
         record.factions = block.factions;

@@ -57,13 +57,6 @@
         </svg>
         <span>Mappa</span>
       </button>
-      <button class="rail-btn" type="button" data-view="actions" id="rail-actions">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M14 4l6 6-3 3-6-6z"/>
-          <path d="M11 7L4 14v5h5l7-7"/>
-        </svg>
-        <span>Azioni</span>
-      </button>
       <button class="rail-btn" type="button" data-view="projects" id="rail-projects">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 20V5h10v6h6v9z"/>
@@ -176,7 +169,7 @@
 
       <section class="panel-block" aria-labelledby="actions-title">
         <h2 class="panel-title" id="actions-title">Azioni</h2>
-        <p class="panel-note" id="actions-target">Seleziona un municipio sulla mappa. Le azioni cittadine valgono su tutta la città.</p>
+        <p class="panel-note" id="actions-target">Seleziona un municipio sulla mappa. Ogni azione vale solo per quel municipio.</p>
         <div class="action-tools">
           <button type="button" class="btn btn-small" id="btn-tech-tree">Albero delle azioni</button>
           <button type="button" class="btn btn-small btn-attention" id="btn-pending-event" hidden>Evento in sospeso</button>
@@ -209,6 +202,10 @@
       <section class="panel-block" aria-labelledby="social-title">
         <h2 class="panel-title" id="social-title">Social</h2>
         <p class="social-headline" id="social-headline"></p>
+        <div class="meme-box">
+          <p class="meme-caption" id="meme-caption">Il meme del turno arriva qui.</p>
+          <button type="button" class="btn btn-small" id="btn-meme">Genera meme</button>
+        </div>
         <ul class="social-feed" id="social-feed"></ul>
       </section>
 
@@ -224,6 +221,11 @@
             <p class="live-status" id="live-avatar-caption">Webcam del sindaco</p>
           </div>
           <ul class="live-chat" id="live-chat" aria-label="Chat della diretta"></ul>
+          <form class="live-input-row" id="live-form">
+            <label class="sr-only" for="live-input">Scrivi in chat</label>
+            <input id="live-input" type="text" maxlength="80" placeholder="Scrivi in chat..." autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn btn-small">Invia</button>
+          </form>
           <p class="live-donation" id="live-donation" role="status" hidden></p>
         </div>
       </section>
@@ -305,7 +307,7 @@
   <dialog id="dialog-techtree" class="dialog dialog-tech" aria-labelledby="techtree-title">
     <div class="tech-head">
       <h2 class="dialog-title" id="techtree-title">Albero delle azioni</h2>
-      <label class="field-label" for="tree-municipio">Municipio per le azioni locali</label>
+      <label class="field-label" for="tree-municipio">Municipio scelto</label>
       <select id="tree-municipio"></select>
       <button type="button" class="btn btn-small" id="btn-tree-close">Chiudi</button>
     </div>
@@ -370,7 +372,7 @@
     <p class="dialog-text" id="help-next"></p>
     <ol class="help-steps">
       <li><strong>Scegli un municipio</strong> sulla mappa con un clic, oppure con Tab e Invio.</li>
-      <li><strong>Apri Azioni</strong> e avvia un intervento: costa budget e produce effetti in alcuni turni.</li>
+      <li><strong>Usa la sezione Azioni nel pannello</strong> e avvia un intervento: costa budget e vale solo per il municipio scelto.</li>
       <li><strong>Apri Progetti</strong> per vedere i cantieri in corso e quanto manca alla fine.</li>
       <li><strong>Premi Fine turno</strong> per incassare, far avanzare i cantieri e vedere gli effetti.</li>
       <li><strong>Controlla gli indici</strong> E, S, G e circolarità in alto: a fine mandato devono superare le soglie.</li>

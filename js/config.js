@@ -120,7 +120,7 @@
         negativeEventProbability: 0.35,
         startConsensus: 60,
         negativeMultiplier: 1,
-        gainMultiplier: 0.62
+        gainMultiplier: 0.649
       },
       assessore: {
         id: "assessore",
@@ -130,7 +130,7 @@
         negativeEventProbability: 0.5,
         startConsensus: 50,
         negativeMultiplier: 1,
-        gainMultiplier: 0.77
+        gainMultiplier: 0.628
       },
       sindaco: {
         id: "sindaco",
@@ -140,7 +140,7 @@
         negativeEventProbability: 0.6,
         startConsensus: 45,
         negativeMultiplier: 1,
-        gainMultiplier: 1
+        gainMultiplier: 0.8965
       },
       trenord: {
         id: "trenord",
@@ -150,7 +150,7 @@
         negativeEventProbability: 0.7,
         startConsensus: 40,
         negativeMultiplier: 2,
-        gainMultiplier: 1.18
+        gainMultiplier: 1.42
       }
     },
     MUNICIPI: [
@@ -186,7 +186,8 @@
       CLOSED_LOOP_THRESHOLD: 50,
       CLOSED_LOOP_BONUS: 0.1,
       TRAIT_GOOD_MULTIPLIER: 1.25,
-      TRAIT_BAD_MULTIPLIER: 0.75
+      TRAIT_BAD_MULTIPLIER: 0.75,
+      LOCAL_FOCUS_MULTIPLIER: 12
     },
     TURN_PIPELINE: [
       "income",

@@ -508,6 +508,128 @@
         { text: "Sgombero e lavori accelerati", cost: 0, effects: { res: { consensus: -2 }, stat: { park300: -1 }, fac: { ambientalisti: -6 } }, outcome: "Il cantiere finisce prima, il collettivo non dimentica." }
       ],
       didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    /* ---------------- Italian memes and trends: three randomized choices each ---------------- */
+    {
+      id: "ev_meme_gabbiano", title: "Il gabbiano ruba il panino e va virale",
+      text: "Un gabbiano ruba un panino a un turista sul Naviglio. Il video verticale fa il giro della città e tutti chiedono al Comune di 'fare qualcosa'.",
+      tags: ["E", "S"], weight: 8, rarity: "common", polarity: "neutral", conditions: {}, cooldownTurns: 3, scope: "target",
+      choices: [
+        { text: "Cestini chiusi e cartelli contro il disturbo", cost: 5, effects: { stat: { water: 2, satisfaction: 1 }, res: { consensus: 1 } }, outcome: "I gabbiani cercano altrove e i turisti tornano a mangiare in pace." },
+        { text: "Giornata del gabbiano con la scuola", cost: 3, effects: { stat: { satisfaction: 2, park300: 1 }, fac: { ambientalisti: 2 } }, outcome: "I bambini disegnano il gabbiano. Il meme diventa un cartellone." },
+        { text: "Nessun commento, il Comune non sta sui video verticali", cost: 0, effects: { stat: { satisfaction: -1 }, res: { transparency: -1 } }, outcome: "Il video continua a girare, con la musichetta del silenzio istituzionale." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_apericena", title: "Apericena sostenibile in piazza",
+      text: "I bar del quartiere propongono un'apericena con spritz analcolico e bicchieri riutilizzabili. La chat del condominio è divisa tra entusiasmo e polemica.",
+      tags: ["S", "E"], weight: 8, rarity: "common", polarity: "positive", conditions: {}, cooldownTurns: 3, scope: "target",
+      choices: [
+        { text: "Patrocinio e lavastoviglie condivisa", cost: 6, effects: { stat: { recycle: 3, reuse: 2, satisfaction: 2 }, fac: { aziende: 2, ambientalisti: 2 } }, outcome: "Bicchieri riusabili e tavoli pieni fino a tardi." },
+        { text: "Tassa sul bicchiere usa e getta", cost: 0, effects: { stat: { recycle: 2, satisfaction: -1 }, res: { consensus: -1 } }, outcome: "Il Comune incassa e i bar protestano con garbo." },
+        { text: "Solo un post di incoraggiamento", cost: 1, effects: { stat: { satisfaction: 1 }, res: { transparency: 1 } }, outcome: "Il post piace, i bicchieri di plastica restano." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_buca_piscina", title: "La buca diventa una piscina",
+      text: "Dopo un temporale una buca in strada si riempie d'acqua. Un video la chiama 'la spa di quartiere' e partono le prenotazioni finte.",
+      tags: ["E", "G"], weight: 8, rarity: "common", polarity: "negative", conditions: {}, cooldownTurns: 3, scope: "target",
+      choices: [
+        { text: "Sistemala con aiuola drenante", cost: 7, effects: { stat: { water: 3, park300: 1, satisfaction: 1 } }, outcome: "La buca diventa verde e il prossimo temporale non fa notizia." },
+        { text: "Asfalto rapido di notte", cost: 4, effects: { stat: { traffic: -1, satisfaction: 1 } }, outcome: "L'asfalto copre il buco e pure il meme." },
+        { text: "Cartello ironico: 'piscina chiusa per lavori'", cost: 1, effects: { stat: { satisfaction: 2 }, res: { transparency: -1 } }, outcome: "Il cartello è più famoso della buca. La buca è ancora lì." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_tram_ritardo", title: "Il tram in ritardo diventa un audio di tendenza",
+      text: "L'annuncio 'il tram è in ritardo di sette minuti' finisce in un audio virale. I pendolari lo usano per ogni ritardo della giornata.",
+      tags: ["S", "E"], weight: 8, rarity: "common", polarity: "negative", conditions: {}, cooldownTurns: 3, scope: "target",
+      choices: [
+        { text: "Corsia preferenziale e corse più frequenti", cost: 9, effects: { stat: { publicTransport: 3, traffic: -2, air: 1 } }, outcome: "Il tram passa prima dell'audio. I pendolari si commuovono." },
+        { text: "Più bici condivise alle fermate", cost: 6, effects: { stat: { cycling: 3, publicTransport: 1 } }, outcome: "Qualcuno arriva prima in bici e il tram lo guarda passare." },
+        { text: "Scuse in diretta con tono scherzoso", cost: 0, effects: { res: { consensus: 1, transparency: -1 }, stat: { satisfaction: 1 } }, outcome: "Le scuse piacciono, i ritardi restano." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_cantiere_infinito", title: "Il cantiere infinito è il nuovo meme cittadino",
+      text: "Un cantiere aperto da anni ha una pagina di meme dedicata. La domanda più votata è: 'ma la fine dei lavori è un concetto astratto?'.",
+      tags: ["G", "S"], weight: 7, rarity: "common", polarity: "negative", conditions: {}, cooldownTurns: 4, scope: "target",
+      choices: [
+        { text: "Pubblica cronoprogramma e stato lavori ogni mese", cost: 5, effects: { res: { transparency: 3 }, stat: { satisfaction: 1 } }, outcome: "La pagina dei meme si converte in una pagina di aggiornamenti." },
+        { text: "Inaugura il cantiere con un nastro simbolico", cost: 3, effects: { stat: { satisfaction: 2 }, res: { transparency: -1 } }, outcome: "Foto, nastro e nessuna ruspa. Il meme si aggiorna da solo." },
+        { text: "Penalizza l'impresa e accelera i lavori", cost: 7, effects: { res: { transparency: 2 }, stat: { satisfaction: 1, safety: 1 }, fac: { aziende: -2 } }, outcome: "L'impresa accelera e la pagina dei meme resta senza materiale." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_balletto_sindaco", title: "Il trend del balletto del sindaco",
+      text: "Gli studenti lanciano un balletto per la raccolta differenziata e invitano il sindaco a farlo. La chat aspetta la risposta.",
+      tags: ["S", "G"], weight: 7, rarity: "common", polarity: "positive", conditions: {}, cooldownTurns: 4, scope: "target",
+      choices: [
+        { text: "Falloo con i bambini davanti alle scuole", cost: 3, effects: { stat: { recycle: 2, satisfaction: 2, safety: 1 }, res: { consensus: 2 } }, outcome: "Il balletto è goffo, i cassonetti nuovi sono pieni." },
+        { text: "Delega ai volontari della differenziata", cost: 2, effects: { stat: { recycle: 2, satisfaction: 1 }, res: { transparency: 1 } }, outcome: "I volontari ballano meglio del sindaco e il quartiere ride." },
+        { text: "Ringrazia con un comunicato di tre righe", cost: 0, effects: { res: { transparency: 1 }, stat: { satisfaction: -1 } }, outcome: "Il trend si spegne in un giorno e la chat se ne ricorda." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_semaforo_indeciso", title: "Il semaforo che dice rosso a tutti",
+      text: "Un semaforo nuovo resta rosso in tutte le direzioni. Gli automobilisti fanno una gara di pazienza e qualcuno filma.",
+      tags: ["E", "S"], weight: 7, rarity: "common", polarity: "negative", conditions: {}, cooldownTurns: 3, scope: "target",
+      choices: [
+        { text: "Ritaratura intelligente con i sensori", cost: 5, effects: { stat: { traffic: -3, air: 2, safety: 1 } }, outcome: "Il semaforo impara a lasciar passare e la fila si scioglie." },
+        { text: "Torna il vecchio semaforo a tempo", cost: 2, effects: { stat: { traffic: -1, safety: 1 } }, outcome: "Un rosso ogni tanto è meglio di un rosso sempre." },
+        { text: "Diventa un'attrazione: 'il semaforo zen'", cost: 1, effects: { stat: { satisfaction: 1, traffic: 1 } }, outcome: "I turisti fanno foto, gli automobilisti no." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_cassonetto_smart", title: "Il cassonetto intelligente chiede il codice fiscale",
+      text: "Il nuovo cassonetto smart non si apre senza codice. La chat del condominio è una valle di lacrime.",
+      tags: ["G", "E"], weight: 7, rarity: "common", polarity: "negative", conditions: {}, cooldownTurns: 3, scope: "target",
+      choices: [
+        { text: "Semplifica l'app e lascia una modalità senza codice", cost: 5, effects: { stat: { recycle: 2, satisfaction: 2 }, res: { transparency: 1 } }, outcome: "Il cassonetto si apre con un clic e pure il nonno ce la fa." },
+        { text: "Educatori di quartiere accanto ai cassonetti", cost: 4, effects: { stat: { recycle: 2, satisfaction: 1, reuse: 1 } }, outcome: "Un pomeriggio di explique e il tasso di errore crolla." },
+        { text: "Torna ai cassonetti normali", cost: 2, effects: { stat: { recycle: -1, satisfaction: 1 }, res: { transparency: -1 } }, outcome: "Niente codice fiscale, ma neanche dati utili." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_ponte_25aprile", title: "Ponti di primavera e città vuota",
+      text: "Mezza città parte per il ponte e i quartieri si svuotano. L'aria ne approfitta, i negozi un po' meno.",
+      tags: ["E", "S"], weight: 7, rarity: "common", polarity: "positive", conditions: {}, cooldownTurns: 4, scope: "target",
+      choices: [
+        { text: "Pedonalizza le vie del centro e affitta bici", cost: 6, effects: { stat: { air: 2, cycling: 2, traffic: -2, satisfaction: 1 } }, outcome: "Le strade sono vuote e finalmente si cammina." },
+        { text: "Usa i giorni vuoti per manutenzione e verde", cost: 5, effects: { stat: { water: 2, trees3: 1, park300: 1 } }, outcome: "Cantieri e piantumazioni finiscono senza code." },
+        { text: "Lascia fare al ponte", cost: 0, effects: { res: { consensus: 1 }, stat: { traffic: 1 } }, outcome: "Va bene così, il traffico torna martedì." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_gatto_biblioteca", title: "Il gatto adotta la biblioteca di quartiere",
+      text: "Un gatto randagio dorme tra i libri della biblioteca. Qualcuno lo filma e il quartiere lo proclama mascotte ufficiale.",
+      tags: ["S", "G"], weight: 7, rarity: "rare", polarity: "positive", conditions: {}, cooldownTurns: 4, scope: "target",
+      choices: [
+        { text: "Ciotola, cuccia e giornata delle adozioni", cost: 3, effects: { stat: { satisfaction: 3, safety: 1 }, res: { consensus: 1 } }, outcome: "La biblioteca si riempie di bambini e di gatti." },
+        { text: "Progetto 'libri e animali' con le scuole", cost: 4, effects: { stat: { satisfaction: 2, reuse: 1 }, res: { transparency: 1 } }, outcome: "I vecchi libri rovinati diventano quaderni per il corso." },
+        { text: "Niente animali, solo libri", cost: 0, effects: { stat: { satisfaction: -1 } }, outcome: "Il gatto cambia divano e il quartiere se ne ricorda male." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
+    },
+    {
+      id: "ev_meme_pista_vernice", title: "La pista ciclabile dipinta sembra una striscia pedonale",
+      text: "La pista nuova è solo vernice fresca tra le auto in sosta. Sui social la chiamano 'la pista sorpresa'.",
+      tags: ["S", "E"], weight: 8, rarity: "common", polarity: "negative", conditions: {}, cooldownTurns: 3, scope: "target",
+      choices: [
+        { text: "Separazione fisica vera, con cordoli", cost: 8, effects: { stat: { cycling: 3, safety: 3, traffic: -2 }, res: { consensus: 1 } }, outcome: "I cordoli arrivano e la pista non è più una sorpresa." },
+        { text: "Rifai la segnaletica e basta", cost: 3, effects: { stat: { cycling: 1, safety: 1 } }, outcome: "La vernice è più chiara, il rischio un po' meno." },
+        { text: "Lascia la pista e chiamala 'sperimentale'", cost: 0, effects: { stat: { cycling: -1, satisfaction: -1 }, res: { transparency: -1 } }, outcome: "La parola sperimentale copre molte cose, non le auto in sosta." }
+      ],
+      didYouKnow: GAME, sources: ["S00"], sourceStatus: "game-hypothesis"
     }
   ];
 })();

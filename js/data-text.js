@@ -43,7 +43,10 @@
       L("In Corso Buenos Aires la fila dei bus racconta più di una relazione."),
       L("L'agenda è piena: elemosina di consenso e conti da non far piangere."),
       L("Il quartiere si è svegliato con una gru in più e una lamentela in più.", true),
-      L("Le commissioni sono convocate. Qualcuno arriverà con i cartelli.")
+      L("Le commissioni sono convocate. Qualcuno arriverà con i cartelli."),
+      L("Il caffè è freddo, l'agenda bollente, i meme pronti.", true),
+      L("Sveglia: i cantieri battono le sette, la stampa batte le otto."),
+      L("Un cittadino ha chiesto di spostare una buca in trasferta. Esamineremo la proposta.", true)
     ],
     win: [
       L("Mandato chiuso con i conti e gli obiettivi in ordine. Milano ha cambiato passo.", true),
@@ -57,7 +60,10 @@
       L("Al taglio del nastro manca la forbice: la usano per un'altra pista."),
       L("I numeri di fine mandato sono il migliore discorso possibile."),
       L("Il mandato si chiude con una città diversa da quella trovata.", true),
-      L("Anche il meteo, per una volta, sembra d'accordo.")
+      L("Anche il meteo, per una volta, sembra d'accordo."),
+      L("Il consiglio ti applaude, il gabbiano sulla finestra pure.", true),
+      L("I meme su di te sono girati positivi. Li incorniciano in Comune."),
+      L("Milano resta così, ma un po' più a misura di persona.", true)
     ],
     lose: [
       L("Il Consiglio ti sfiducia. Gli scatoloni in ufficio sono già pronti.", true),
@@ -71,7 +77,10 @@
       L("Almeno i manifesti erano belli. Peccato per il resto."),
       L("Passi la porta, il bidello ti saluta. Il prossimo sindaco farà di meglio."),
       L("La fiducia è un bene raro: una volta persa, non torna in un turno.", true),
-      L("I volantini di domani racconteranno questa giornata in modo poco gentile.")
+      L("I volantini di domani racconteranno questa giornata in modo poco gentile."),
+      L("Il passaparola è partito prima del tuo comunicato. E dice cose brutte.", true),
+      L("Il forno sotto Palazzo Marino ha preparato i cornetri della solidarietà."),
+      L("Ti consoli con un caffè. Anche il caffè chiede una pausa.", true)
     ],
     goodChoice: [
       L("Scelta azzeccata: i numeri salgono e i quartieri lo notano.", true),
@@ -85,7 +94,10 @@
       L("Le opposizioni cercano il cavillo. Il cavillo non c'è."),
       L("La scelta paga. I conti restano in piedi e la gente lo vede."),
       L("I dati del quartiere confermano la direzione presa.", true),
-      L("Qualche critico resta, ma abbassa la voce.")
+      L("Qualche critico resta, ma abbassa la voce."),
+      L("Hai fatto la cosa giusta. I social lo capiscono alle volte.", true),
+      L("Il bar di quartiere ti intitola un panino. Senza maionese in faccia."),
+      L("Pure l'opposizione annuisce. Poi guarda se ti vede qualcuno.", true)
     ],
     badChoice: [
       L("Scelta infelice: il numero scende e qualcuno sta già preparando un volantino.", true),
@@ -99,7 +111,10 @@
       L("La bacheca del quartiere ha un nuovo avviso: 'cittadini delusi'."),
       L("La scelta non convince. In bocca al lupo per il prossimo turno."),
       L("Il problema è sul tavolo e la soluzione è ancora di là da venire.", true),
-      L("Il gabinetto prepara una nota di chiarimento. Servirà a poco.")
+      L("Il gabinetto prepara una nota di chiarimento. Servirà a poco."),
+      L("Qualcuno ha già fatto un meme con la tua faccia. Non è un complimento.", true),
+      L("La bacheca del bar dice che hai sbagliato. Anche la bacheca ha fonti."),
+      L("Domani è un altro turno. Oggi nasconditi dietro una pista ciclabile.", true)
     ],
     event: [
       L("Un fatto nuovo irrompe nell'agenda. C'è da decidere, e in fretta.", true),
@@ -113,7 +128,10 @@
       L("Un imprevisto bussa alla porta e non accetta di aspettare fuori."),
       L("Tra un cantiere e l'altro, la cronaca ci mette lo zampino."),
       L("Una notizia inattesa chiede una risposta: le opzioni sono sul tavolo.", true),
-      L("I giornalisti aspettano sotto il portone. Hanno già la domanda pronta.")
+      L("I giornalisti aspettano sotto il portone. Hanno già la domanda pronta."),
+      L("Sul tuo telefono compare un video verticale che ti riguarda. Oh no.", true),
+      L("Un trend nuovo travolge la città. Tocca decidere prima che faccia il giro."),
+      L("La notizia arriva prima del caffè. Almeno uno dei due è pronto.", true)
     ],
     factionAngry: [
       L("Un potere forte è furioso. Quando si arrabbia, chiude portoni o blocca uffici.", true),
@@ -127,7 +145,10 @@
       L("Un potere forte si sente escluso dalle decisioni. Grazie per la segnalazione."),
       L("Chi si arrabbia oggi farà rumore domani. Tieniti pronto."),
       L("Un gruppo di pressione si sente tradito: valuta bene le prossime mosse.", true),
-      L("Le dichiarazioni del gruppo sono brevi, dure e già pronte per i social.")
+      L("Le dichiarazioni del gruppo sono brevi, dure e già pronte per i social."),
+      L("Il comitato ha cambiato la foto del profilo con una scritta minacciosa.", true),
+      L("Un potere forte lancia un audio di due minuti. Non c'è unito."),
+      L("Il loro slogan nuovo è 'ascoltateci'. Il tuo pure, ma non basta.", true)
     ],
     closedLoop: [
       L("La filiera circolare si chiude: materiali e energia restano in città.", true),
@@ -141,7 +162,10 @@
       L("Tornano materiali e si accende l'energia: un giro completo."),
       L("Meno sprechi, più risorse. Il circolo si sta chiudendo davvero."),
       L("Materiali ed energia restano nel giro: il quartiere ci guadagna.", true),
-      L("I rifiuti di ieri sono la materia prima di domani.")
+      L("I rifiuti di ieri sono la materia prima di domani."),
+      L("Il cassonetto intelligente oggi ha fatto una battuta sul tuo bilancio.", true),
+      L("Un sacchetto di organico diventa energia: anche la spazzatura ha un piano B."),
+      L("Riusare conviene. Lo dicono i conti e lo dice la signora del terzo piano.", true)
     ],
     lowBudget: [
       L("Le casse sono quasi vuote. Senza soldi anche le buone idee restano nei cassetti.", true),
@@ -153,7 +177,10 @@
       L("Il tesoriere ha cambiato password e non te la dice. Segnale preoccupante."),
       L("Meno fondi, più debiti. I fornitori chiedono il pagamento anticipato."),
       L("Le casse comunali chiedono pietà. Le manutenzioni costano ogni turno."),
-      L("Budget in picchiata: le priorità ora sono i fornitori, non i programmi.")
+      L("Budget in picchiata: le priorità ora sono i fornitori, non i programmi."),
+      L("Il ragioniere ha aperto un fondo per le emergenze e dentro c'è un post-it.", true),
+      L("I fornitori mandano auguri di pagamento. Molto sentiti."),
+      L("Il caffè del Comune ora si paga con il baratto. Sfortuna vuole che nessuno abbia monete.", true)
     ],
     lowConsensus: [
       L("Il consenso è basso. I quartieri non si fidano più di Palazzo Marino.", true),
@@ -165,7 +192,10 @@
       L("I consiglieri di maggioranza iniziano a non rispondere ai messaggi."),
       L("I quartieri si organizzano. Le assemblee sono affollate e critiche."),
       L("Il consenso scende e i social non aiutano di certo."),
-      L("Basso consenso: il prossimo turno potrebbe essere l'ultimo.")
+      L("Basso consenso: il prossimo turno potrebbe essere l'ultimo."),
+      L("I volantini contro di te sono stampati in carta riciclata. Almeno quello.", true),
+      L("Anche il gatto del cortile ti ha tolto il saluto."),
+      L("La chat del condominio è passata dai buongiorno ai comunicati di scherno.", true)
     ],
     ruleMet321: [
       L("Regola 3-30-300 rispettata: tre alberi in vista, 30% di copertura, un parco vicino.", true),
@@ -293,7 +323,17 @@
     { text: "Dossier: le dieci cose da sapere su {stat} a {municipio}.", when: {} },
     { text: "Un pensionato di {municipio} misura l'aria con il naso. 'Peggiorata', dice.", when: {} },
     { text: "I runner di {municipio} cambiano percorso: prima in mezzo alle auto.", when: { statMin: ["cycling", 55] } },
-    { text: "Il gruppo {faction} chiede un referendum su ogni nuovo cantiere.", when: { FactionMax: ["comitato_parking", -25] } }
+    { text: "Il gruppo {faction} chiede un referendum su ogni nuovo cantiere.", when: { FactionMax: ["comitato_parking", -25] } },
+    { text: "Trend del giorno a {municipio}: tutti misurano {stat} con il metro del pane.", when: {} },
+    { text: "Video verticale virale: un piccione attraversa sulle strisce a {municipio}. Applausi.", when: {} },
+    { text: "L'audio di tendenza del momento è il trapano del cantiere in via {municipio}.", when: { turnMin: 2 } },
+    { text: "Apericena a {municipio}: spritz analcolico e discorso sul {stat} fino a mezzanotte.", when: { turnMin: 3 } },
+    { text: "Il meme del sindaco con le due dita davanti alla telecamera ha già 4mila condivisioni.", when: {} },
+    { text: "Nessuno: ... Il comitato del bar: 'a {municipio} il {stat} era meglio prima'.", when: {} },
+    { text: "La buca di {municipio} ha aperto un profilo sul {stat}. È già seguita.", when: {} },
+    { text: "Sfida virale: quanti alberi vedi dalla finestra di {municipio}? In tanti rispondono zero.", when: { statMax: ["trees3", 50] } },
+    { text: "Sondaggio del bar: promosso il {stat} di {municipio}? Vince il 'dipende'.", when: {} },
+    { text: "Il gabbiano di {municipio} ha rubato un panino al sindaco. Il video è un capolavoro.", when: {} }
   ];
 
   /* Clickbait headlines for the social feed, one per turn. */
@@ -321,7 +361,13 @@
     "Il dato che spaventa palazzo Marino: {stat} a {municipio} sotto esame",
     "{faction} lancia l'allarme su {municipio}: 'così non va'",
     "Il sindaco risponde alle critiche su {municipio}: i fatti diranno l'ultima parola",
-    "Milano cambia: la classifica dei quartieri dove {stat} cresce di più"
+    "Milano cambia: la classifica dei quartieri dove {stat} cresce di più",
+    "POV: il {stat} di {municipio} diventa virale e tu non sai perché",
+    "Il meme del {stat} a {municipio} che nessuno aspettava (e nessuno può ignorare)",
+    "Apericena, spritz analcolico e {stat}: la serata tipo a {municipio}",
+    "Il gabbiano di {municipio} ruba il panino e diventa il nuovo eroe del {stat}",
+    "Sette buchi in strada e un video verticale: la storia infinita di {municipio}",
+    "Nessuno: ... {faction}: 'il {stat} di {municipio} va rifatto da zero'"
   ];
 
   /* Chat message templates for the parody live panel, at least 100. */
@@ -356,26 +402,100 @@
     "il sindaco è in ritardo pure stasera", "giù le mani dal {municipio}", "le fonti son sempre le stesse?",
     "nuovo studio, nuove polemiche", "la scienza dice forse", "un gelato al mare basta", "il problema è l'asfalto",
     "la soluzione è nel prato", "sindaco, io ti credo", "sindaco, io non ti credo", "sindaco, fai mezza cosa",
-    "questa chat è meglio del consiglio", "consiglio comunale in diretta, che ansia", "calma e sangue freddo", "diamo tempo al tempo"
+    "questa chat è meglio del consiglio", "consiglio comunale in diretta, che ansia", "calma e sangue freddo", "diamo tempo al tempo",
+    "POV: il sindaco legge la chat e finge naturalezza", "apericena sostenibile quando?", "ho visto il {stat} di {municipio} e ora non dormo",
+    "gabbiani 1, panini 0", "il template del meme è già pronto", "trend del giorno: contare le buche",
+    "sindaco, faccia un balletto e poi ci pensiamo ai dati", "la buca in {municipio} ha fatto la storia",
+    "io sono il decimo cittadino, quello che ha fame", "dateci un'altra pista e vi perdoniamo",
+    "questa diretta ha più ascolti del consiglio", "il mio avvocato guarda anche lui la live"
   ];
 
   const DONOR_NAMES = [
     "Parcheggiatore Libero", "Signora con il Cagnolino", "Amico del Bus", "Re del Monopattino", "Comitato del Balcone",
     "Bar della Piazzetta", "Cugino del Sindaco", "Turista Disorientato", "Runner con la Felpa", "Pensionato Misuratore",
     "Commesso del Corso", "Mamma con Passeggino", "Ciclista con la Bici", "Tassista Filosofo", "Zia con la Borsa",
-    "Studente Fuoricorso"
+    "Studente Fuoricorso", "Gabbiano con Panino", "Signora del Meme", "Re della Buca", "Fotografo di Tombolini",
+    "Bar della Fermata", "Influencer Senza Filtro", "Atleta del Tram", "Comitato del Balcone 2"
   ];
 
   const DONOR_MESSAGES = [
     "Per una pista in più!", "Compratevi un bus nuovo", "Serve un parco in {municipio}", "Per il prato di via mia",
     "Da parte del comitato {faction}", "Uso ufficiale: caffè per tutti", "Per l'aria pulita", "Per il {stat} di casa mia",
-    "Non mi chiedete altro", "Serve una palestra di quartiere", "Per gli alberi in strada", "Dono per scaramanzia"
+    "Non mi chiedete altro", "Serve una palestra di quartiere", "Per gli alberi in strada", "Dono per scaramanzia",
+    "Per un meme che duri", "Per il panino che non è stato rubato", "Reparto spritz: offro io", "Per una buca in meno",
+    "Per il tram che non ho preso", "Segreto: la mia faccia sul bus", "Per il parchetto di quartiere", "Dono e scappo"
   ];
 
   const CHAT_USERS = [
     "citofono78", "milanista_in_bici", "parcheggio_libero", "signor_bus", "prato_vivo", "gatto_di_bovisa", "luisa.dal_baluardo",
     "tram_linea_3", "runner_veloce", "cassa_in_comune", "osservatore_civico", "anonimo_del_q3", "marco_dal_bar", "cittadina_in_camicia",
-    "sindacato_di_base", "retropanino", "cronista_locale", "mamma_di_luca", "tizio_della_corte", "amico_del_verde"
+    "sindacato_di_base", "retropanino", "cronista_locale", "mamma_di_luca", "tizio_della_corte", "amico_del_verde",
+    "gabbiano_di_servizio", "abitante_del_terzo_piano", "fra_tram_e_bici", "spritz_analcolico", "mr_buchette",
+    "quello_con_la_pianta", "nonna_discarica", "monsieur_monopattino", "sindrome_del_centro", "vendesi_cantina"
+  ];
+
+  /* Italian meme and trend captions for the Social panel: original jokes, no real people or brands. */
+  const MEME_TEMPLATES = [
+    "Quando il {stat} di {municipio} migliora e tu non sai più di cosa lamentarti.",
+    "Nessuno: ... Il comitato {faction}: 'servono altri parcheggi'.",
+    "POV: sei il sindaco e il tram passa mentre stai davanti alla fermata.",
+    "Il gabbiano che ruba il panino a {municipio} ha più consenso del Comune.",
+    "Apericena sostenibile a {municipio}: spritz analcolico e una buca come tavolino.",
+    "Io che guardo {stat} di {municipio} come se fosse una serie TV.",
+    "Il cantiere infinito di {municipio} batte ogni record di longevità.",
+    "Nessuno parla del {stat}, poi arriva il video verticale e tutti diventano esperti.",
+    "Quando l'audio di tendenza è il rumore del trapano alle sette.",
+    "Il semaforo di {municipio} è più indeciso del consiglio comunale.",
+    "POV: hai promesso più alberi e ti arriva una foto del balcone con tre vasi.",
+    "Il monopattino parcheggiato in mezzo al marciapiede è il nuovo monumento cittadino.",
+    "Meme del sindaco: due dita davanti alla telecamera e un piano che parte nel 2031.",
+    "Il gruppo del condominio di {municipio} dopo una notizia sul {stat}: 47 messaggi e nessuna soluzione.",
+    "Quando il ponte del 25 aprile salva più kWh di un impianto solare.",
+    "Io: vado a piedi. {municipio}: buona fortuna con le buche.",
+    "La pista ciclabile dipinta di fresco sembra una striscia pedonale. Che emozione.",
+    "Quando il {faction} scopre che il bilancio partecipativo esiste davvero.",
+    "POV: il caffè al bar costa più di un parcheggio perchè anche lui ha fatto il decentramento.",
+    "Nessuno: ... Il sindaco alle 7: 'buongiorno Milano, oggi inauguriamo un rendering'.",
+    "Quando il {stat} sale sui grafici ma il vicino di casa giura di no.",
+    "Il piccione di {municipio} sul nuovo arredo urbano: recensione a cinque stelle.",
+    "Quando a {municipio} arriva la pioggia e parte il live dei tombini.",
+    "La fila alla fermata è lunga, ma almeno la chat è un abbraccio.",
+    "Se il {stat} fosse un aperitivo sarebbe un bicchiere vuoto con tanti ghiaccioli.",
+    "Il cantiere sotto casa è come il parente in visita: arriva, resta, poi torna.",
+    "POV: il consiglio comunale approva 'un indirizzo operativo' e tu cerchi un significato.",
+    "Milano che si sveglia con il tram affollato e il sindaco in diretta: solita dolce vita.",
+    "Quando la pista nuova è piena di foglie e qualcuno urla 'era ora'.",
+    "Il nuovo cassonetto intelligente di {municipio} sa tutto di te, ma non svuota se stesso.",
+    "Trend del momento: dire 'progetto pilota' e non guardare più la data di fine lavori.",
+    "Quando il {faction} cambia idea due volte prima di pranzo."
+  ];
+
+  /* Fake pop-up texts for the stage: parody notices, original and school-safe. */
+  const POPUP_TEMPLATES = [
+    "Un cittadino di {municipio} ha appena scoperto {stat}. Vuole saperne di più.",
+    "Avviso del bar sotto casa: il {stat} di {municipio} è 'peggiorato, ma poco'.",
+    "Il comitato {faction} ha notato un cambiamento nel {stat}. Chiede un tavolo tecnico.",
+    "Un gabbiano di {municipio} ha occupato la nuova panchina. Nessuno protesta.",
+    "Sondaggio lampo: nove cittadini su dieci hanno un'opinione su {stat}. Il decimo ha fame.",
+    "La chat del condominio chiede aggiornamenti su {stat}. Traduzione: vuole una foto.",
+    "Un pensionato di {municipio} ha misurato il {stat} con il naso. Chiede conferma.",
+    "Il cantiere di {municipio} ha battuto un record: ancora nessun cartello con la data di fine."
+  ];
+
+  /* Auto-replies when the player writes in the parody live chat. */
+  const LIVE_REPLIES = [
+    "Benvenuto in chat, sindaco. Qui nessuno dorme.",
+    "Sindaco, risponda alla domanda sul {stat}, la prego.",
+    "Il {municipio} la tiene d'occhio. E anche il bar.",
+    "Ha letto il dato o solo il titolo?",
+    "Noi siamo qui per i meme, ma accettiamo anche i fatti.",
+    "Donate pure, il budget piange comunque.",
+    "Promessa registrata. La rinfreschiamo tra due turni.",
+    "Il gatto del {municipio} ha appena votato per il parco.",
+    "Sindaco, metta una bici in più e la smetta di dire 'progetto pilota'.",
+    "La chat approva a maggioranza. Manca solo il consiglio.",
+    "Ha presente il {stat}? Ecco, appunto.",
+    "Aspettiamo il report. Se è lungo, portiamo i panini."
   ];
 
   /* Picks a narrator line for a context, skipping the last few used lines; calmOnly keeps only calm lines. */
@@ -474,6 +594,9 @@
     DONOR_NAMES: DONOR_NAMES,
     DONOR_MESSAGES: DONOR_MESSAGES,
     CHAT_USERS: CHAT_USERS,
+    MEME_TEMPLATES: MEME_TEMPLATES,
+    POPUP_TEMPLATES: POPUP_TEMPLATES,
+    LIVE_REPLIES: LIVE_REPLIES,
     pickLine: pickLine,
     contextCount: contextCount,
     renderTemplate: renderTemplate,
