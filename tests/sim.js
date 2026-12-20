@@ -372,6 +372,7 @@ group("DATA.MUNICIPI and DATA.ACTIONS", function () {
   const traits = M4R.DATA.TRAITS;
   ok(Array.isArray(municipi) && municipi.length === 9, "nine municipalities expected");
   const seenStats = new Set();
+  const seenProblems = new Set();
   for (let i = 0; i < municipi.length; i++) {
     const m = municipi[i];
     eq(m.id, "M" + (i + 1), "municipality id order");
@@ -394,10 +395,39 @@ group("DATA.MUNICIPI and DATA.ACTIONS", function () {
     const fingerprint = JSON.stringify(m.stats);
     ok(!seenStats.has(fingerprint), m.id + " stats must differ from other municipalities");
     seenStats.add(fingerprint);
+    ok(Array.isArray(m.problems) && m.problems.length >= 2, m.id + " needs local problems");
+    for (const problem of m.problems) {
+      ok(typeof problem === "string" && problem.length > 0, m.id + " problem text");
+      ok(!seenProblems.has(problem), m.id + " problem must not repeat another municipality");
+      seenProblems.add(problem);
+    }
+    ok(Array.isArray(m.localActions) && m.localActions.length >= 8, m.id + " needs at least 8 local actions");
+    ok(new Set(m.localActions).size === m.localActions.length, m.id + " local actions must be unique");
   }
 
   /* Actions, events, factions, advisors and missions are checked in the PHASE 2 groups below. */
   eq(M4R.DATA.ACTIONS.length >= 52, true, "at least 52 actions expected");
+
+  /* Every municipality has its own action set: valid ids, closed prerequisites, distinct sets, full coverage. */
+  const actionById = {};
+  for (const action of M4R.DATA.ACTIONS) {
+    actionById[action.id] = action;
+  }
+  const localSignatures = new Set();
+  for (const m of municipi) {
+    for (const id of m.localActions) {
+      ok(Boolean(actionById[id]), m.id + " unknown local action " + id);
+      for (const prereqId of actionById[id].prerequisites) {
+        ok(m.localActions.indexOf(prereqId) !== -1, m.id + " local action " + id + " misses prerequisite " + prereqId);
+      }
+    }
+    const signature = m.localActions.slice().sort().join("|");
+    ok(!localSignatures.has(signature), m.id + " local action set must differ from other municipalities");
+    localSignatures.add(signature);
+  }
+  for (const action of M4R.DATA.ACTIONS) {
+    ok(municipi.some(function (m) { return m.localActions.indexOf(action.id) !== -1; }), action.id + " must be available in at least one municipality");
+  }
 });
 
 group("ENGINE.createInitialState", function () {
@@ -652,6 +682,10 @@ group("ENGINE.applyAction and effect pipeline", function () {
   blocked.resources.rp = 5;
   eq(ENGINE.checkAction(blocked, "reduce_zone_30", ""), "unknownMunicipio", "municipio check");
   eq(ENGINE.checkAction(blocked, "nope", "M1"), "unknownAction", "unknown action check");
+  eq(ENGINE.isLocalAction("reduce_school_streets", "M1"), false, "M1 has no school streets");
+  eq(ENGINE.isLocalAction("reduce_school_streets", "M6"), true, "M6 has school streets");
+  eq(ENGINE.checkAction(blocked, "reduce_school_streets", "M1"), "notLocal", "action outside the local list is rejected");
+  assert.throws(function () { ENGINE.applyAction(blocked, "reduce_school_streets", "M1"); }, /non è disponibile/, "applyAction throws on a non-local action");
   assert.throws(function () { ENGINE.applyAction(blocked, "nope", "M1"); }, /sconosciuta/, "applyAction throws on unknown action");
   ENGINE.applyAction(blocked, "reduce_zone_30", "M1");
   ENGINE.applyAction(blocked, "reduce_zone_30", "M2");
@@ -1616,17 +1650,20 @@ function resolvePendingForBot(state, kind) {
 /* Negative-consensus actions and the prerequisite chain that unlocks them. */
 const NEG_ACTIONS = {};
 const NEG_PREREQS = {};
+const NEG_PLANS = {};
 for (const action of M4R.DATA.ACTIONS) {
   const res = action.effects.resources || {};
   if ((res.consensus || 0) < 0) {
     NEG_ACTIONS[action.id] = true;
+    NEG_PLANS[action.id] = new Set();
     const stack = action.prerequisites.slice();
     while (stack.length > 0) {
       const id = stack.pop();
-      if (NEG_PREREQS[id]) {
+      if (NEG_PLANS[action.id].has(id)) {
         continue;
       }
       NEG_PREREQS[id] = true;
+      NEG_PLANS[action.id].add(id);
       const prereq = ENGINE.findAction(id);
       if (prereq) {
         for (const parent of prereq.prerequisites) {
@@ -1635,6 +1672,27 @@ for (const action of M4R.DATA.ACTIONS) {
       }
     }
   }
+}
+
+/* True when building actionId in target opens the way to a negative-consensus action there. */
+function unlocksNegative(actionId, target) {
+  for (const negId of Object.keys(NEG_ACTIONS)) {
+    const plan = NEG_PLANS[negId];
+    if (!plan || !plan.has(actionId) || !ENGINE.isLocalAction(negId, target)) {
+      continue;
+    }
+    let local = true;
+    for (const id of plan) {
+      if (!ENGINE.isLocalAction(id, target)) {
+        local = false;
+        break;
+      }
+    }
+    if (local) {
+      return true;
+    }
+  }
+  return false;
 }
 
 /* Reckless bot: hires advisors, drains consensus with the worst actions and picks the worst event choices. */
@@ -1664,6 +1722,9 @@ function chooseReckless(state) {
         score += (action.upkeep || 0) * 0.5 - (action.cost || 0) * 0.01;
         if (!negAvailable && NEG_PREREQS[action.id] && !state.flags["built_" + action.id]) {
           score -= 100;
+          if (unlocksNegative(action.id, target)) {
+            score -= 100;
+          }
         }
         if (!worst || score < worst.score) {
           worst = { action: action, target: target, score: score };

@@ -93,6 +93,12 @@
       indicative: true,
       neighborhoods: ["Duomo", "Brera", "Navigli", "Sarpi"],
       traits: ["ztl_forte", "uffici_e_turisti", "poche_zone_verdi"],
+      problems: [
+        "Copertura arborea al 18%: il centro storico è di pietra e vetro.",
+        "Aria a 45 e traffico a 55 tra Duomo, Brera e Navigli.",
+        "Turisti e uffici riempiono le strade: i rifiuti del centro non stanno al passo."
+      ],
+      localActions: ["regen_vertical_forest", "regen_goccia_park", "reduce_zone_30", "flagship_biofilica", "reuse_bike_sharing", "rethink_participatory_budget", "flagship_citta15", "rethink_open_data", "recover_depot_solar", "flagship_smart", "recover_braking_energy", "recover_waste_heat", "reduce_area_b", "reduce_pedestrian", "reduce_area_c_dynamic", "reduce_remote_work", "reduce_night_logistics", "regen_sponge_streets", "regen_bird_nesting", "regen_pollinator_meadows", "regen_three_trees", "regen_wildlife_corridors", "recycle_battery_workshop", "reuse_car_sharing"],
       archetype: {
         name: "Il Milanese del centro",
         lines: [
@@ -121,6 +127,12 @@
       indicative: true,
       neighborhoods: ["Centrale", "Martesana", "Crescenzago", "Gorla"],
       traits: ["stazioni_e_uffici", "viali_larghi", "poche_zone_verdi"],
+      problems: [
+        "Pendolari e uffici: aria a 42 e traffico a 60 intorno a Centrale.",
+        "Solo il 15% di copertura arborea tra grattacieli, viali e stazioni.",
+        "Di sera i quartieri degli uffici si svuotano e non c'è vita di strada."
+      ],
+      localActions: ["reduce_zone_30", "regen_sponge_streets", "regen_pollinator_meadows", "regen_goccia_park", "flagship_biofilica", "recycle_battery_workshop", "reuse_bike_sharing", "flagship_circolare", "flagship_citta30", "rethink_open_data", "recover_depot_solar", "flagship_smart", "recover_braking_energy", "recover_waste_heat", "recover_biomethane", "recover_rail_yards", "recover_brownfield", "recycle_atm_workshop", "recycle_construction_materials", "recycle_depot_sorting", "recycle_tires", "reduce_area_b", "reduce_pedestrian", "reduce_area_c_dynamic"],
       archetype: {
         name: "La pendolare di Centrale",
         lines: [
@@ -149,6 +161,12 @@
       indicative: true,
       neighborhoods: ["Città Studi", "Lambrate", "Ortica", "Acquabella"],
       traits: ["polo_universitario", "zone_dismesse", "tanti_pendolari"],
+      problems: [
+        "Tram pieni dopo le 21: i pendolari restano a piedi.",
+        "Capannoni dismessi a Lambrate e Ortica ancora senza una nuova vita.",
+        "Smog d'inverno e copertura arborea ferma al 22%."
+      ],
+      localActions: ["recycle_battery_workshop", "recycle_atm_workshop", "recycle_construction_materials", "recycle_depot_sorting", "recycle_tires", "recycle_asphalt", "recycle_research_center", "recycle_seat_fabric", "recover_depot_solar", "rethink_participatory_budget", "flagship_arcipelago", "reuse_bike_sharing", "flagship_circolare", "flagship_citta15", "recover_braking_energy", "recover_waste_heat", "recover_biomethane", "recover_rail_yards", "recover_brownfield", "recover_geothermal", "recover_underpass_gardens", "reduce_zone_30"],
       archetype: {
         name: "Lo studente fuorisede",
         lines: [
@@ -177,6 +195,12 @@
       indicative: true,
       neighborhoods: ["Porta Vittoria", "Corvetto", "Forlanini", "Rogoredo"],
       traits: ["zone_dismesse", "tanti_parcheggi", "servizi_lontani"],
+      problems: [
+        "Corvetto e Rogoredo: servizi lontani e autobus che spariscono la sera.",
+        "La piazza si allaga a ogni temporale (acqua a 40).",
+        "Tanti parcheggi e pochi spazi pubblici per chi ci abita."
+      ],
+      localActions: ["recover_depot_solar", "rethink_participatory_budget", "flagship_arcipelago", "recycle_battery_workshop", "reuse_bike_sharing", "flagship_circolare", "recover_braking_energy", "recover_waste_heat", "recover_biomethane", "recover_rail_yards", "recover_brownfield", "recover_geothermal", "recycle_atm_workshop", "recycle_construction_materials", "recycle_depot_sorting", "recycle_tires", "recycle_asphalt", "recycle_research_center", "recycle_seat_fabric", "reduce_remote_work", "reduce_park_ride", "regen_sponge_streets", "regen_pollinator_meadows", "regen_bird_nesting", "regen_wildlife_corridors", "reduce_zone_30"],
       archetype: {
         name: "Il residente di Corvetto",
         lines: [
@@ -205,6 +229,12 @@
       indicative: true,
       neighborhoods: ["Vigentino", "Gratosoglio", "Chiaravalle", "Stadera"],
       traits: ["parchi_e_campagna", "tanti_parcheggi", "servizi_lontani"],
+      problems: [
+        "Un bus ogni venti minuti e una metro che non arriva (trasporto a 48).",
+        "Campi e rogge da difendere dalla cementificazione.",
+        "Rifiuti e riciclo sotto la media (riciclo a 38)."
+      ],
+      localActions: ["recover_depot_solar", "rethink_participatory_budget", "flagship_arcipelago", "reduce_remote_work", "reduce_park_ride", "reuse_bike_sharing", "reuse_atm_vehicles", "reuse_escooters", "reuse_integrated_fare", "reduce_zone_30", "regen_sponge_streets", "regen_pollinator_meadows", "regen_bird_nesting", "regen_wildlife_corridors", "regen_goccia_park", "regen_greywater", "recover_rail_yards", "recover_brownfield"],
       archetype: {
         name: "La signora di Chiaravalle",
         lines: [
@@ -233,6 +263,12 @@
       indicative: true,
       neighborhoods: ["Lorenteggio", "Giambellino", "Barona", "Ronchetto"],
       traits: ["case_popolari", "zone_dismesse", "poche_zone_verdi"],
+      problems: [
+        "Corti delle case popolari senza ombra: copertura arborea al 20%.",
+        "Via Lorenteggio va sott'acqua a ogni acquazzone.",
+        "Pochi spazi pubblici e sicurezza a 46."
+      ],
+      localActions: ["recover_depot_solar", "recover_rail_yards", "recover_brownfield", "regen_goccia_park", "regen_sponge_streets", "regen_pollinator_meadows", "regen_three_trees", "regen_bird_nesting", "regen_wildlife_corridors", "rethink_participatory_budget", "rethink_assemblies", "flagship_arcipelago", "recycle_battery_workshop", "reuse_bike_sharing", "flagship_circolare", "flagship_citta15", "reduce_zone_30", "flagship_citta30", "recover_braking_energy", "recover_waste_heat", "recover_biomethane", "recover_geothermal", "recover_underpass_gardens", "reduce_pedestrian", "reduce_school_streets"],
       archetype: {
         name: "Il ragazzo del Giambellino",
         lines: [
@@ -261,6 +297,12 @@
       indicative: true,
       neighborhoods: ["San Siro", "Baggio", "De Angeli", "Trenno"],
       traits: ["periferia_dormitorio", "grandi_eventi", "tanti_parcheggi"],
+      problems: [
+        "La sera non c'è niente: pochi servizi e vita di quartiere da ricostruire.",
+        "Giorno di partita: traffico e rifiuti davanti allo stadio.",
+        "Piste ciclabili poco sicure e marciapiedi stretti."
+      ],
+      localActions: ["recover_depot_solar", "rethink_participatory_budget", "flagship_arcipelago", "recycle_construction_materials", "recycle_depot_sorting", "recycle_tires", "recycle_asphalt", "reuse_bike_sharing", "reuse_refurb_bikes", "reuse_depots", "reduce_zone_30", "reduce_pedestrian", "reduce_school_streets", "reduce_remote_work", "recover_rail_yards", "recover_brownfield", "recover_underpass_gardens", "recycle_battery_workshop", "recycle_atm_workshop", "recycle_seat_fabric"],
       archetype: {
         name: "Il tifoso di Baggio",
         lines: [
@@ -289,6 +331,12 @@
       indicative: true,
       neighborhoods: ["Bovisa", "Quarto Oggiaro", "Certosa", "Musocco"],
       traits: ["zone_dismesse", "polo_universitario", "poche_zone_verdi"],
+      problems: [
+        "Gasometri e capannoni dismessi da riconvertire a Bovisa.",
+        "Cortili tutti asfalto: l'acqua piovana non sa dove andare (acqua a 36).",
+        "Quarto Oggiaro: bus lenti e pochi alberi."
+      ],
+      localActions: ["recover_depot_solar", "recover_rail_yards", "recover_brownfield", "recycle_battery_workshop", "recycle_atm_workshop", "recycle_construction_materials", "recycle_depot_sorting", "recycle_tires", "recycle_asphalt", "recycle_research_center", "recycle_seat_fabric", "regen_goccia_park", "regen_sponge_streets", "regen_pollinator_meadows", "regen_bird_nesting", "regen_wildlife_corridors", "rethink_participatory_budget", "flagship_arcipelago", "reuse_bike_sharing", "flagship_circolare", "flagship_citta15", "recover_braking_energy", "recover_waste_heat", "recover_biomethane", "recover_geothermal", "recover_underpass_gardens", "reduce_zone_30"],
       archetype: {
         name: "La ricercatrice di Bovisa",
         lines: [
@@ -317,6 +365,12 @@
       indicative: true,
       neighborhoods: ["Bicocca", "Parco Nord", "Niguarda", "Affori"],
       traits: ["polo_universitario", "in_espansione", "parchi_e_campagna"],
+      problems: [
+        "Bicocca cresce, ma le piste ciclabili sono ancora poche.",
+        "Case vecchie con amianto e tetti verdi solo sui palazzi nuovi.",
+        "Rifiuti: il cassonetto giusto è un indovinello (riciclo a 48)."
+      ],
+      localActions: ["rethink_open_data", "rethink_sensors", "reuse_bike_sharing", "reuse_refurb_bikes", "reuse_cycle_lanes", "regen_goccia_park", "reduce_zone_30", "flagship_biofilica", "rethink_participatory_budget", "flagship_citta15", "recover_depot_solar", "flagship_smart", "recover_braking_energy", "recover_waste_heat", "recover_rail_yards", "recover_brownfield", "recover_geothermal", "recycle_construction_materials", "recycle_battery_workshop", "recycle_atm_workshop", "recycle_depot_sorting", "recycle_tires", "recycle_asphalt", "recycle_research_center", "recycle_seat_fabric", "regen_sponge_streets", "regen_greywater", "regen_vertical_forest", "rethink_evidence_unit", "rethink_assemblies", "rethink_school_science"],
       archetype: {
         name: "Il papà del Parco Nord",
         lines: [

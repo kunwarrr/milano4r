@@ -114,6 +114,23 @@
     return Array.isArray(municipio.traits) && municipio.traits.indexOf(traitId) !== -1;
   }
 
+  /* Local action list of one municipality, or null when the data has none. */
+  function localActionsFor(municipioId) {
+    const list = Array.isArray(M4R.DATA.MUNICIPI) ? M4R.DATA.MUNICIPI : [];
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === municipioId) {
+        return Array.isArray(list[i].localActions) ? list[i].localActions : null;
+      }
+    }
+    return null;
+  }
+
+  /* True when the action belongs to the local action list of this municipality. */
+  function isLocalAction(actionId, municipioId) {
+    const list = localActionsFor(municipioId);
+    return list === null || list.indexOf(actionId) !== -1;
+  }
+
   function addSources(state, ids) {
     if (!Array.isArray(ids)) {
       return;
@@ -540,10 +557,11 @@
     if (!action) {
       return "unknownAction";
     }
-    const isCity = action.effects.target === "city";
-    void isCity;
     if (!findMunicipio(state, municipioId)) {
       return "unknownMunicipio";
+    }
+    if (!isLocalAction(actionId, municipioId)) {
+      return "notLocal";
     }
     if (state.projects.length >= maxProjects(state)) {
       return "maxProjects";
@@ -629,6 +647,7 @@
         ended: "La partita è finita.",
         unknownAction: "Azione sconosciuta: " + actionId,
         unknownMunicipio: "Municipio sconosciuto: " + municipioId,
+        notLocal: "Questa azione non è disponibile in questo municipio.",
         maxProjects: "Troppi cantieri aperti: completane uno prima.",
         factionBlock: "Un potere forte blocca questa categoria di azioni.",
         prerequisites: "Manca un'azione prerequisito in questo municipio.",
@@ -1717,6 +1736,7 @@
     evaluateMissions: evaluateMissions,
     objectiveMet: objectiveMet,
     checkAction: checkAction,
+    isLocalAction: isLocalAction,
     effectiveActionCost: effectiveActionCost,
     maxProjects: maxProjects,
     isWin: isWin,

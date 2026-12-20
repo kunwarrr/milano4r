@@ -18,6 +18,7 @@
     ended: "Partita finita",
     unknownAction: "Azione sconosciuta",
     unknownMunicipio: "Scegli un municipio",
+    notLocal: "Azione non disponibile qui",
     maxProjects: "Troppi cantieri aperti",
     prerequisites: "Manca un prerequisito",
     factionBlock: "Un potere forte blocca la categoria",
@@ -1295,6 +1296,20 @@
     byId("municipio-meta").textContent =
       "Popolazione " + Math.round(data.population / 1000) + "k (dato indicativo) · " + data.neighborhoods.join(", ");
 
+    const problemsBox = byId("municipio-problems");
+    if (problemsBox) {
+      clear(problemsBox);
+      const problems = Array.isArray(data.problems) ? data.problems : [];
+      if (problems.length > 0) {
+        problemsBox.appendChild(make("h4", "stat-group-title", "Problemi di questo municipio"));
+        const problemsList = make("ul", "municipio-problem-list");
+        for (const text of problems) {
+          problemsList.appendChild(make("li", "municipio-problem", text));
+        }
+        problemsBox.appendChild(problemsList);
+      }
+    }
+
     const groups = byId("stat-groups");
     clear(groups);
     for (const groupKey of Object.keys(C.STAT_GROUPS)) {
@@ -1391,9 +1406,9 @@
     }
     clear(list);
     if (app.selectedId) {
-      targetText.textContent = "Municipio scelto: " + municipioLabel(app.selectedId) + ". Ogni azione vale solo per quel municipio.";
+      targetText.textContent = "Municipio scelto: " + municipioLabel(app.selectedId) + ". Qui trovi solo le azioni previste per questo municipio.";
     } else {
-      targetText.textContent = "Seleziona un municipio sulla mappa. Ogni azione vale solo per quel municipio.";
+      targetText.textContent = "Seleziona un municipio sulla mappa. Ogni municipio ha problemi e azioni proprie.";
     }
     const pendingButton = byId("btn-pending-event");
     if (pendingButton) {
@@ -1721,7 +1736,7 @@
   const TUTORIAL_STEPS = [
     { title: "La mappa di Milano", text: "Ogni municipio ha due tratti e statistiche proprie. Clicca una zona per selezionarla, oppure usa Tab e Invio.", target: "#city-map" },
     { title: "Il pannello del municipio", text: "Qui leggi statistiche, regola 3-30-300 e tratti locali. Il cambio di municipio aggiorna anche le azioni disponibili.", target: "#panel" },
-    { title: "Le azioni", text: "Le azioni costano budget e a volte punti ricerca. Alcune sono cittadine, altre valgono solo sul municipio selezionato.", target: "#actions-title" },
+    { title: "Le azioni", text: "Ogni municipio ha problemi e azioni proprie. Scegli un municipio per vedere solo le sue azioni.", target: "#actions-title" },
     { title: "Fine turno", text: "Con Fine turno incassi, paghi la manutenzione, avanzi i cantieri e affronti un evento. Dopo 16 trimestri arriva il finale.", target: "#btn-end-turn" },
     { title: "Indici E, S, G", text: "E ambiente, S società, G governo. Per vincere servono tutti e tre almeno a 65 e circolarità almeno 60.", target: "#hud-esg" },
     { title: "Salva, report e pausa caffè", text: "Salva quando vuoi, esporta il report Markdown e gioca una pausa caffè una volta per anno di gioco.", target: "#btn-save" }
@@ -2997,7 +3012,7 @@
     if (!select) {
       return;
     }
-    const current = select.value || app.selectedId || (app.state && app.state.municipi[0] ? app.state.municipi[0].id : "M1");
+    const current = app.selectedId || select.value || (app.state && app.state.municipi[0] ? app.state.municipi[0].id : "M1");
     if (select.options.length === 0) {
       for (const data of M4R.DATA.MUNICIPI || []) {
         const option = globalThis.document.createElement("option");
@@ -3072,13 +3087,16 @@
     const tiers = actionTiers(actions);
     const select = byId("tree-municipio");
     const localTarget = select && select.value ? select.value : app.selectedId;
+    const localActions = actions.filter(function (action) {
+      return M4R.ENGINE.isLocalAction(action.id, localTarget);
+    });
     for (let b = 0; b < BRANCH_ORDER.length; b++) {
       const branch = BRANCH_ORDER[b];
       const header = make("div", "tech-branch-header tech-branch--" + branch, BRANCH_LABELS[branch] || branch);
       header.style.gridColumn = String(b + 1);
       header.style.gridRow = "1";
       container.appendChild(header);
-      for (const action of actions) {
+      for (const action of localActions) {
         if (action.branch !== branch) {
           continue;
         }
@@ -3156,7 +3174,11 @@
       path.setAttribute("class", "tech-link" + (done ? " is-done" : ""));
       svg.appendChild(path);
     };
-    for (const action of M4R.DATA.ACTIONS || []) {
+    for (const actionId of Object.keys(boxes)) {
+      const action = M4R.ENGINE.findAction(actionId);
+      if (!action) {
+        continue;
+      }
       for (const prereqId of action.prerequisites) {
         addPath(action.id, prereqId, !Boolean(boxes[action.id] && boxes[action.id].state === "locked"));
       }
