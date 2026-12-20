@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MILANO 4R: Sindaco per Sbaglio</title>
+  <meta name="description" content="Gioco strategico a turni su mobilità, spazio pubblico e transizione ESG di Milano. Sedici trimestri, dal 2027 al 2030, per cambiare la città senza perdere il consenso.">
+  <meta name="theme-color" content="#f3ead3">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+  <div class="app-shell" id="app">
+    <header class="hud" id="hud" aria-label="Stato della città">
+      <div class="brand-block sticker sticker--a">
+        <h1 class="brand">MILANO 4R</h1>
+        <p class="brand-sub">Sindaco per Sbaglio</p>
+      </div>
+      <div class="turn-block" aria-live="polite">
+        <span class="turn-label">Turno</span>
+        <span class="turn-value" id="hud-turn">— / 16</span>
+        <span class="turn-date" id="hud-date">Q1 2027</span>
+      </div>
+      <ul class="hud-stats" aria-label="Risorse">
+        <li class="stat-chip"><span class="stat-name">Budget</span><span class="stat-value" id="res-budget">—</span><span class="stat-unit">M€</span></li>
+        <li class="stat-chip"><span class="stat-name">Consenso</span><span class="stat-value" id="res-consensus">—</span></li>
+        <li class="stat-chip"><span class="stat-name">Trasparenza</span><span class="stat-value" id="res-transparency">—</span></li>
+        <li class="stat-chip"><span class="stat-name">Energia</span><span class="stat-value" id="res-energy">—</span></li>
+        <li class="stat-chip"><span class="stat-name">Materiali</span><span class="stat-value" id="res-materials">—</span></li>
+        <li class="stat-chip"><span class="stat-name">RP</span><span class="stat-value" id="res-rp">—</span></li>
+        <li class="stat-chip"><span class="stat-name">Fondi UE</span><span class="stat-value" id="res-eufunds">—</span><span class="stat-unit">M€</span></li>
+      </ul>
+      <div class="hud-esg" id="hud-esg" aria-label="Indici ESG di gioco">
+        <button type="button" class="esg-chip esg-e" id="hud-e" data-tooltip="Ambiente (E): media di aria, indice carbonio, verde 3-30-300, acqua, circolarità. Indice di gioco semplificato.">E <span class="esg-value" id="hud-e-value">—</span></button>
+        <button type="button" class="esg-chip esg-s" id="hud-s" data-tooltip="Società (S): media di soddisfazione, sicurezza, trasporto pubblico, ciclabilità, salute pubblica. Indice di gioco semplificato.">S <span class="esg-value" id="hud-s-value">—</span></button>
+        <button type="button" class="esg-chip esg-g" id="hud-g" data-tooltip="Governo (G): media di trasparenza, consenso, equilibrio di bilancio e gestione di energia e materiali. Indice di gioco semplificato.">G <span class="esg-value" id="hud-g-value">—</span></button>
+        <span class="esg-chip esg-c">Circolarità <span class="esg-value" id="hud-circ-value">—</span></span>
+      </div>
+      <div class="hud-actions">
+        <button type="button" class="btn btn-primary" id="btn-end-turn">Fine turno</button>
+        <button type="button" class="btn btn-small" id="btn-break" aria-haspopup="dialog">Pausa caffè</button>
+        <button type="button" class="btn btn-small" id="btn-save">Salva</button>
+        <button type="button" class="btn btn-small" id="btn-help" aria-haspopup="dialog">Aiuto</button>
+        <button type="button" class="btn btn-small" id="btn-settings" aria-haspopup="dialog">Impostazioni</button>
+        <button type="button" class="btn btn-small" id="btn-mute" aria-pressed="false">Audio on</button>
+      </div>
+    </header>
+
+    <nav class="rail" id="rail" aria-label="Sezioni">
+      <button class="rail-btn" type="button" data-view="map" aria-current="page">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/>
+          <path d="M9 4v14M15 6v14"/>
+        </svg>
+        <span>Mappa</span>
+      </button>
+      <button class="rail-btn" type="button" data-view="projects" id="rail-projects">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20V5h10v6h6v9z"/>
+          <path d="M8 9h2M8 13h2M8 17h2M15 15h2M15 18h2"/>
+        </svg>
+        <span>Progetti</span>
+      </button>
+      <button class="rail-btn" type="button" data-view="encyclopedia" id="rail-encyclopedia">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/>
+          <path d="M12 6v14"/>
+        </svg>
+        <span>Enciclopedia</span>
+      </button>
+      <button class="rail-btn" type="button" data-view="cases" id="rail-cases">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 20V9l5-4v15M10 20V5l5 3v12M15 20V9h4v11z"/>
+          <path d="M3 20h18"/>
+        </svg>
+        <span>Casi reali</span>
+      </button>
+      <button class="rail-btn" type="button" data-view="report" id="rail-report">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3h9l3 3v15H6z"/>
+          <path d="M15 3v3h3M9 11h6M9 14h6M9 17h4"/>
+        </svg>
+        <span>Report</span>
+      </button>
+    </nav>
+
+    <main class="stage" id="stage" aria-label="Mappa di Milano" data-layer="sostenibilita" data-weather="clear">
+      <div class="map-stage" id="map-stage">
+        <svg id="city-map" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mappa interattiva dei nove municipi di Milano">
+          <title>Mappa dei nove municipi di Milano</title>
+        </svg>
+        <div class="day-tint" aria-hidden="true"></div>
+      </div>
+      <div class="weather-overlay" id="weather-overlay" data-weather="clear" aria-hidden="true"></div>
+      <div class="map-tools">
+        <label class="layer-picker" for="layer-select">Livello
+          <select id="layer-select">
+            <option value="sostenibilita">Sostenibilità</option>
+            <option value="traffico">Traffico</option>
+            <option value="smog">Smog</option>
+            <option value="area-bc">Area B/C</option>
+            <option value="metro">Metro</option>
+            <option value="ciclabili">Ciclabili</option>
+            <option value="r-dominante">R dominante</option>
+            <option value="consenso">Consenso</option>
+            <option value="verde-3-30-300">Verde 3-30-300</option>
+            <option value="prossimita">Prossimità 15 min</option>
+            <option value="acque">Acque</option>
+            <option value="salute">Salute</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-small" id="btn-center-map">Centra mappa</button>
+        <div class="minimap-wrap">
+          <svg id="minimap" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        </div>
+      </div>
+      <div class="map-tooltip" id="map-tooltip" role="status" hidden></div>
+      <div class="breaking-banner" id="breaking-banner" hidden>
+        <span class="breaking-label">Breaking</span>
+        <span class="breaking-track">
+          <span class="breaking-text" id="breaking-text"></span>
+        </span>
+      </div>
+      <div class="stage-flash" id="stage-flash" hidden aria-hidden="true"></div>
+      <div class="sponsor-banner" id="sponsor-banner" aria-hidden="true">Pista Ciclabile Premium<small>Sponsor inventato del quartiere</small></div>
+      <div class="fake-popup" id="fake-popup" role="complementary" aria-label="Avviso parodia" hidden>
+        <div class="fake-popup-head"><span>Avviso importante</span><button type="button" class="btn btn-small" id="btn-popup-close" aria-label="Chiudi avviso">X</button></div>
+        <div class="fake-popup-body">
+          <p id="popup-text">Un cittadino di {municipio} ha appena scoperto {stat}. Vuole saperne di più.</p>
+          <div class="fake-popup-actions"><button type="button" class="btn btn-primary btn-small" id="btn-popup-ok">Va bene</button></div>
+        </div>
+      </div>
+    </main>
+
+    <aside class="panel" id="panel" aria-label="Pannello">
+      <section class="panel-block guide-box" id="guide-box" hidden aria-live="polite" aria-labelledby="guide-kicker">
+        <h2 class="panel-title guide-kicker" id="guide-kicker">Guida</h2>
+        <p class="guide-text" id="guide-text"></p>
+      </section>
+
+      <section class="panel-block" aria-labelledby="wheel-title">
+        <h2 class="panel-title" id="wheel-title">Ruota delle R</h2>
+        <div class="wheel-wrap">
+          <svg id="r-wheel" viewBox="0 0 260 260" role="img" aria-label="Ruota delle R: sei indicatori da 0 a 100"></svg>
+        </div>
+        <p class="panel-note">Rethink, Regenerate, Reduce, Reuse, Recycle, Recover. Valori da 0 a 100.</p>
+      </section>
+
+      <section class="panel-block" aria-labelledby="flow-title">
+        <h2 class="panel-title" id="flow-title">Flusso circolare</h2>
+        <svg id="circular-flow" viewBox="0 0 320 200" role="img" aria-label="Flusso di materiali ed energia tra le R circolari"></svg>
+        <p class="panel-note" id="flow-note"></p>
+      </section>
+
+      <section class="panel-block" aria-labelledby="municipio-title">
+        <h2 class="panel-title" id="municipio-title">Municipio</h2>
+        <p class="panel-empty" id="municipio-empty">Scegli un municipio sulla mappa con un clic, oppure con Tab e Invio.</p>
+        <div id="municipio-detail" hidden>
+          <h3 class="municipio-name" id="municipio-name"></h3>
+          <p class="municipio-meta" id="municipio-meta"></p>
+          <div class="stat-groups" id="stat-groups"></div>
+          <div class="rule-330" id="rule-330"></div>
+          <blockquote class="archetype-quote" id="archetype-quote"></blockquote>
+        </div>
+      </section>
+
+      <section class="panel-block" aria-labelledby="actions-title">
+        <h2 class="panel-title" id="actions-title">Azioni</h2>
+        <p class="panel-note" id="actions-target">Seleziona un municipio sulla mappa. Ogni azione vale solo per quel municipio.</p>
+        <div class="action-tools">
+          <button type="button" class="btn btn-small" id="btn-tech-tree">Albero delle azioni</button>
+          <button type="button" class="btn btn-small btn-attention" id="btn-pending-event" hidden>Evento in sospeso</button>
+        </div>
+        <div class="action-list" id="action-list"></div>
+      </section>
+
+      <section class="panel-block" aria-labelledby="projects-title">
+        <h2 class="panel-title" id="projects-title">Cantieri aperti</h2>
+        <p class="panel-empty" id="projects-empty">Nessun cantiere aperto.</p>
+        <ul class="project-list" id="project-list"></ul>
+      </section>
+
+      <section class="panel-block" aria-labelledby="missions-title">
+        <h2 class="panel-title" id="missions-title">Missioni</h2>
+        <ul class="mission-list" id="mission-list"></ul>
+      </section>
+
+      <section class="panel-block" aria-labelledby="factions-title">
+        <h2 class="panel-title" id="factions-title">Poteri forti</h2>
+        <ul class="faction-list" id="faction-list"></ul>
+      </section>
+
+      <section class="panel-block" aria-labelledby="advisors-title">
+        <h2 class="panel-title" id="advisors-title">Consiglieri</h2>
+        <p class="panel-note" id="advisors-note">Fino a 3 consiglieri. Ogni consigliere costa uno stipendio a turno.</p>
+        <ul class="advisor-list" id="advisor-list"></ul>
+      </section>
+
+      <section class="panel-block" aria-labelledby="social-title">
+        <h2 class="panel-title" id="social-title">Social</h2>
+        <p class="social-headline" id="social-headline"></p>
+        <div class="meme-box">
+          <p class="meme-caption" id="meme-caption">Il meme del turno arriva qui.</p>
+          <button type="button" class="btn btn-small" id="btn-meme">Genera meme</button>
+        </div>
+        <ul class="social-feed" id="social-feed"></ul>
+      </section>
+
+      <section class="panel-block" aria-labelledby="live-title">
+        <h2 class="panel-title" id="live-title">Live parodia</h2>
+        <div class="live-panel" id="live-panel">
+          <div class="live-head">
+            <span class="live-status"><span class="live-rec">Live</span><span id="live-state-label">Collegamento</span></span>
+            <span class="live-viewers" id="live-viewers">0 spettatori</span>
+          </div>
+          <div class="live-cam">
+            <div class="live-avatar" id="live-avatar" role="img" aria-label="Avatar del sindaco in diretta"></div>
+            <p class="live-status" id="live-avatar-caption">Webcam del sindaco</p>
+          </div>
+          <ul class="live-chat" id="live-chat" aria-label="Chat della diretta"></ul>
+          <form class="live-input-row" id="live-form">
+            <label class="sr-only" for="live-input">Scrivi in chat</label>
+            <input id="live-input" type="text" maxlength="80" placeholder="Scrivi in chat..." autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn btn-small">Invia</button>
+          </form>
+          <p class="live-donation" id="live-donation" role="status" hidden></p>
+        </div>
+      </section>
+    </aside>
+
+    <section class="log" id="log" aria-label="Diario di bordo">
+      <h2 class="log-title">Diario di bordo</h2>
+      <div class="narrator-wrap">
+        <div class="narrator-face" id="narrator-face" aria-hidden="true">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffe23a"/><circle cx="32" cy="34" r="17" fill="#f3ead3" stroke="#16130f" stroke-width="3"/><path d="M14 26c4-12 32-12 36 0-6-4-10-6-18-6s-12 2-18 6z" fill="#16130f"/><circle cx="25" cy="33" r="2.4" fill="#16130f"/><circle cx="39" cy="33" r="2.4" fill="#16130f"/><path d="M26 42c4 3 8 3 12 0" fill="none" stroke="#16130f" stroke-width="3" stroke-linecap="round"/><path d="M52 46l12 6-12 4z" fill="#d6281e" stroke="#16130f" stroke-width="2"/></svg>
+        </div>
+        <p class="narrator-bubble" id="narrator-bubble" role="status">Pronto per il primo turno.</p>
+      </div>
+      <ol class="log-list" id="log-list"></ol>
+      <p class="sr-only" id="sr-announcer" role="status" aria-live="polite"></p>
+    </section>
+  </div>
+
+  <dialog id="dialog-difficulty" class="dialog" aria-labelledby="difficulty-title">
+    <p class="dialog-kicker">Mandato 2027-2030</p>
+    <h2 class="dialog-title" id="difficulty-title">Scegli il ruolo</h2>
+    <p class="dialog-text">Sedici trimestri per cambiare Milano. Budget di partenza, entrate, consenso e probabilità di eventi negativi dipendono dal ruolo. La trasparenza parte da 40 per tutti.</p>
+    <div class="mode-row">
+      <label class="field-label" for="mode-select">Modalità</label>
+      <select id="mode-select">
+        <option value="standard">Campagna (16 trimestri, finali)</option>
+        <option value="sandbox">Sandbox (senza fine, budget regolabile)</option>
+        <option value="daily">Sfida del giorno (seme da data di Roma)</option>
+        <option value="tutorial">Tutorial (6 passi, saltabile)</option>
+        <option value="presentation">Presentazione (seme fisso, 6 tappe)</option>
+      </select>
+    </div>
+    <div class="seed-row" id="sandbox-row" hidden>
+      <label class="field-label" for="sandbox-budget">Budget sandbox (M€)</label>
+      <input id="sandbox-budget" type="number" min="300" max="2000" step="50" value="1000">
+    </div>
+    <p class="dialog-note" id="mode-note"></p>
+    <div class="difficulty-list" id="difficulty-list"></div>
+    <div class="seed-row">
+      <label class="field-label" for="seed-input">Seme della partita</label>
+      <input id="seed-input" type="text" value="milano-2027" autocomplete="off" spellcheck="false">
+    </div>
+    <p class="dialog-note">Gli indici E, S, G e circolarità sono semplificati e servono al gioco. I dati demografici sono indicativi.</p>
+  </dialog>
+
+  <dialog id="dialog-source" class="dialog" aria-labelledby="source-title">
+    <h2 class="dialog-title" id="source-title">Fonte</h2>
+    <div id="source-body"></div>
+    <div class="dialog-row">
+      <form method="dialog"><button class="btn" type="submit">Chiudi</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-save" class="dialog" aria-labelledby="save-title">
+    <h2 class="dialog-title" id="save-title">Salva e carica</h2>
+    <ul class="slot-list" id="slot-list"></ul>
+    <label class="field-label" for="export-box">Esporta o incolla un salvataggio</label>
+    <textarea id="export-box" rows="3" spellcheck="false"></textarea>
+    <p class="dialog-error" id="save-error" role="alert"></p>
+    <div class="dialog-row">
+      <button type="button" class="btn" id="btn-export">Esporta</button>
+      <button type="button" class="btn" id="btn-import">Importa</button>
+      <form method="dialog"><button class="btn" type="submit">Chiudi</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-event" class="dialog dialog-event" aria-labelledby="event-title">
+    <p class="dialog-kicker" id="event-kicker">Evento</p>
+    <h2 class="dialog-title" id="event-title">—</h2>
+    <p class="dialog-text" id="event-text"></p>
+    <div class="event-choices" id="event-choices"></div>
+    <div class="event-source" id="event-source"></div>
+    <p class="dialog-note" id="event-outcome" hidden></p>
+    <div class="dialog-row" id="event-row">
+      <button type="button" class="btn" id="btn-event-later">Decidi dopo</button>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-techtree" class="dialog dialog-tech" aria-labelledby="techtree-title">
+    <div class="tech-head">
+      <h2 class="dialog-title" id="techtree-title">Albero delle azioni</h2>
+      <label class="field-label" for="tree-municipio">Municipio scelto</label>
+      <select id="tree-municipio"></select>
+      <button type="button" class="btn btn-small" id="btn-tree-close">Chiudi</button>
+    </div>
+    <p class="dialog-note" id="tree-message" role="status"></p>
+    <div class="tech-legend">
+      <span class="legend-item"><span class="legend-mark legend-locked"></span>Bloccata</span>
+      <span class="legend-item"><span class="legend-mark legend-available"></span>Disponibile</span>
+      <span class="legend-item"><span class="legend-mark legend-active"></span>In corso</span>
+      <span class="legend-item"><span class="legend-mark legend-done"></span>Fatta</span>
+    </div>
+    <div class="tech-scroll" id="tech-scroll">
+      <div class="tech-canvas" id="tech-canvas">
+        <svg id="tech-links" aria-hidden="true"></svg>
+        <div class="tech-branches" id="tech-branches"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-settings" class="dialog dialog-settings" aria-labelledby="settings-title">
+    <h2 class="dialog-title" id="settings-title">Impostazioni</h2>
+    <div class="settings-grid">
+      <div class="setting-row">
+        <label class="setting-label" for="setting-music">Volume musica</label>
+        <div class="setting-control">
+          <input id="setting-music" type="range" min="0" max="100" step="5" value="60">
+          <span class="setting-value" id="setting-music-value">60%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label class="setting-label" for="setting-sfx">Volume effetti</label>
+        <div class="setting-control">
+          <input id="setting-sfx" type="range" min="0" max="100" step="5" value="80">
+          <span class="setting-value" id="setting-sfx-value">80%</span>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label class="setting-label" for="setting-textsize">Testo</label>
+        <div class="setting-control">
+          <select id="setting-textsize">
+            <option value="0.9">Piccolo</option>
+            <option value="1">Normale</option>
+            <option value="1.15">Grande</option>
+          </select>
+        </div>
+      </div>
+      <div class="setting-row">
+        <label class="check-row" for="setting-sensitive"><input type="checkbox" id="setting-sensitive" checked> Eventi sensibili</label>
+        <label class="check-row" for="setting-noflash"><input type="checkbox" id="setting-noflash"> No-flash: niente lampi, scosse o strobo</label>
+        <label class="check-row" for="setting-contrast"><input type="checkbox" id="setting-contrast"> Contrasto alto</label>
+        <label class="check-row" for="setting-muted"><input type="checkbox" id="setting-muted"> Silenzia tutto</label>
+      </div>
+    </div>
+    <p class="dialog-note" id="settings-note">Le impostazioni si salvano subito su questo browser.</p>
+    <div class="dialog-row">
+      <form method="dialog"><button class="btn btn-primary" type="submit">Chiudi</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-help" class="dialog dialog-help" aria-labelledby="help-title">
+    <p class="dialog-kicker">Guida</p>
+    <h2 class="dialog-title" id="help-title">Come si gioca</h2>
+    <p class="dialog-text" id="help-next"></p>
+    <ol class="help-steps">
+      <li><strong>Scegli un municipio</strong> sulla mappa con un clic, oppure con Tab e Invio.</li>
+      <li><strong>Usa la sezione Azioni nel pannello</strong> e avvia un intervento: costa budget e vale solo per il municipio scelto.</li>
+      <li><strong>Apri Progetti</strong> per vedere i cantieri in corso e quanto manca alla fine.</li>
+      <li><strong>Premi Fine turno</strong> per incassare, far avanzare i cantieri e vedere gli effetti.</li>
+      <li><strong>Controlla gli indici</strong> E, S, G e circolarità in alto: a fine mandato devono superare le soglie.</li>
+    </ol>
+    <p class="dialog-note">Gli eventi in sospeso compaiono in Azioni. Puoi anche aprire l'albero delle azioni per vedere tutti gli interventi.</p>
+    <div class="dialog-row">
+      <button type="button" class="btn btn-small" id="btn-help-show">Mostrami il prossimo passo</button>
+      <form method="dialog"><button class="btn btn-primary" type="submit">Chiudi</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-end" class="dialog dialog-end" aria-labelledby="end-title">
+    <p class="dialog-kicker" id="end-kicker">Fine partita</p>
+    <h2 class="dialog-title" id="end-title">—</h2>
+    <p class="dialog-text" id="end-text"></p>
+    <p class="end-ending" id="end-ending"></p>
+    <p class="end-grade">Voto <strong id="end-grade">—</strong></p>
+    <dl class="end-stats" id="end-stats"></dl>
+    <h3 class="end-subtitle">Indici nel tempo</h3>
+    <canvas id="end-chart" class="end-chart" width="600" height="220" aria-label="Grafico di E, S, G e circolarità nel tempo"></canvas>
+    <h3 class="end-subtitle">Ruota delle R</h3>
+    <div class="end-wheel" id="end-wheel"></div>
+    <h3 class="end-subtitle">Bibliografia consultata</h3>
+    <div class="source-chips" id="end-biblio"></div>
+    <h3 class="end-subtitle">Report</h3>
+    <div class="dialog-row">
+      <button type="button" class="btn btn-small" id="btn-end-report">Apri report</button>
+      <button type="button" class="btn btn-small" id="btn-copy-result">Copia risultato</button>
+      <span class="dialog-note" id="copy-status" role="status"></span>
+    </div>
+    <div class="dialog-row">
+      <button type="button" class="btn btn-primary" id="btn-new-game">Nuova partita</button>
+      <button type="button" class="btn" id="btn-end-save">Salva e carica</button>
+      <form method="dialog"><button class="btn" type="submit">Guarda la mappa</button></form>
+    </div>
+  </dialog>
+
+  <dialog id="dialog-break" class="dialog" aria-labelledby="break-title">
+    <p class="dialog-kicker">Pausa caffè</p>
+    <h2 class="dialog-title" id="break-title">Un caffè al bar del municipio</h2>
+    <p class="dialog-text" id="break-note"></p>
+    <div class="mode-list">
+      <button type="button" class="btn" id="btn-mini-recycling">Differenziata Rush</button>
+      <button type="button" class="btn" id="btn-mini-quiz">Quiz fra gli anni</button>
+      <button type="button" class="btn" id="btn-mini-transport">Incastra i mezzi</button>
+    </div>
+    <p class="dialog-note">Premi tuoi: materiali con la Differenziata, punti ricerca con il Quiz, consenso con Incastra i mezzi. Una pausa per anno di gioco.</p>
+    <div class="dialog-row"><form method="dialog"><button class="btn" type="submit">Chiudi</button></form></div>
+  </dialog>
+
+  <dialog id="dialog-mini" class="dialog dialog-mini" aria-labelledby="mini-title">
+    <h2 class="dialog-title" id="mini-title">Minigioco</h2>
+    <div id="mini-body"></div>
+    <div class="dialog-row"><button type="button" class="btn btn-small" id="btn-mini-close">Chiudi</button></div>
+  </dialog>
+
+  <dialog id="dialog-encyclopedia" class="dialog dialog-wide" aria-labelledby="encyclopedia-title">
+    <h2 class="dialog-title" id="encyclopedia-title">Enciclopedia</h2>
+    <p class="dialog-note" id="encyclopedia-count"></p>
+    <div class="chapter-tabs" id="chapter-tabs" role="tablist" aria-label="Capitoli"></div>
+    <div class="encyclopedia-body" id="encyclopedia-body"></div>
+    <div class="dialog-row"><button type="button" class="btn" id="btn-encyclopedia-close">Chiudi</button></div>
+  </dialog>
+
+  <dialog id="dialog-cases" class="dialog dialog-wide" aria-labelledby="cases-title">
+    <h2 class="dialog-title" id="cases-title">Casi reali, futuri possibili e ispirazioni</h2>
+    <p class="dialog-note" id="cases-count"></p>
+    <h3 class="end-subtitle">Casi reali</h3>
+    <div class="card-grid" id="cases-body"></div>
+    <h3 class="end-subtitle">Futuri possibili</h3>
+    <div class="card-grid" id="futures-body"></div>
+    <h3 class="end-subtitle">Ispirazioni</h3>
+    <ul class="inspiration-list" id="inspirations-body"></ul>
+    <div class="dialog-row"><button type="button" class="btn" id="btn-cases-close">Chiudi</button></div>
+  </dialog>
+
+  <dialog id="dialog-report" class="dialog dialog-wide" aria-labelledby="report-title">
+    <h2 class="dialog-title" id="report-title">Report di partita</h2>
+    <div class="dialog-row">
+      <button type="button" class="btn btn-small" id="btn-report-md">Scarica Markdown</button>
+      <button type="button" class="btn btn-small" id="btn-report-html">Scarica HTML per stampa</button>
+      <button type="button" class="btn btn-small" id="btn-report-printnow">Stampa</button>
+      <span class="dialog-note" id="report-status" role="status"></span>
+    </div>
+    <pre class="report-preview" id="report-body"></pre>
+    <div class="dialog-row"><button type="button" class="btn" id="btn-report-close">Chiudi</button></div>
+  </dialog>
+
+  <div class="achievement-popup" id="achievement-popup" role="status" aria-live="polite" hidden>
+    <span class="achievement-label">Obiettivo sbloccato</span>
+    <strong class="achievement-name" id="achievement-name"></strong>
+    <span class="achievement-desc" id="achievement-desc"></span>
+  </div>
+
+  <div class="presentation-bar" id="presentation-bar" hidden>
+    <span class="presentation-step" id="presentation-step">Tappa 1 / 6</span>
+    <strong class="presentation-title" id="presentation-title"></strong>
+    <span class="presentation-text" id="presentation-text"></span>
+    <button type="button" class="btn btn-small" id="btn-presentation-prev" aria-label="Tappa precedente">←</button>
+    <button type="button" class="btn btn-small" id="btn-presentation-next" aria-label="Tappa successiva">→</button>
+    <button type="button" class="btn btn-small" id="btn-presentation-exit">Esci</button>
+  </div>
+
+  <div class="tutorial-overlay" id="tutorial-overlay" hidden>
+    <div class="tutorial-spot" id="tutorial-spot" aria-hidden="true"></div>
+    <div class="tutorial-card" id="tutorial-card" role="dialog" aria-modal="true" aria-labelledby="tutorial-title" tabindex="-1">
+      <p class="dialog-kicker" id="tutorial-step">Passo 1 di 6</p>
+      <h2 class="dialog-title" id="tutorial-title"></h2>
+      <p class="dialog-text" id="tutorial-text"></p>
+      <div class="dialog-row">
+        <button type="button" class="btn btn-small" id="btn-tutorial-skip">Salta tutorial</button>
+        <button type="button" class="btn btn-primary btn-small" id="btn-tutorial-next">Avanti</button>
+      </div>
+    </div>
+  </div>
+
+  <aside class="debug-panel" id="debug-panel" aria-label="Pannello debug" hidden>
+    <h2 class="panel-title">Debug</h2>
+    <p class="dialog-note">Tasto D per aprire o chiudere. Solo per prove.</p>
+    <div class="debug-grid" id="debug-resources"></div>
+    <div class="debug-row">
+      <button type="button" class="btn btn-small" id="btn-debug-apply">Applica risorse</button>
+      <button type="button" class="btn btn-small" id="btn-debug-skip">Salta un turno</button>
+    </div>
+    <label class="field-label" for="debug-event">Forza evento</label>
+    <select id="debug-event"></select>
+    <button type="button" class="btn btn-small" id="btn-debug-event">Forza evento</button>
+    <label class="field-label" for="debug-json">Stato JSON</label>
+    <textarea id="debug-json" rows="6" spellcheck="false"></textarea>
+    <button type="button" class="btn btn-small" id="btn-debug-dump">Aggiorna JSON</button>
+  </aside>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/rng.js"></script>
+  <script defer src="js/data-municipi.js"></script>
+  <script defer src="js/data-actions.js"></script>
+  <script defer src="js/data-actions-nbs-gov.js"></script>
+  <script defer src="js/data-factions.js"></script>
+  <script defer src="js/data-advisors.js"></script>
+  <script defer src="js/data-missions.js"></script>
+  <script defer src="js/data-events.js"></script>
+  <script defer src="js/data-events-trend.js"></script>
+  <script defer src="js/data-text.js"></script>
+  <script defer src="js/data-encyclopedia.js"></script>
+  <script defer src="js/data-sources.js"></script>
+  <script defer src="js/engine.js"></script>
+  <script defer src="js/save.js"></script>
+  <script defer src="js/map.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/minigames.js"></script>
+  <script defer src="js/report.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

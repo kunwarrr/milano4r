@@ -1,0 +1,185 @@
+/* tokens.css - Design tokens: colors, spacing, type scale, borders, radii. */
+
+@font-face {
+  font-family: "Anton";
+  src: url("../fonts/anton-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Permanent Marker";
+  src: url("../fonts/permanent-marker-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Mono";
+  src: url("../fonts/space-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Mono";
+  src: url("../fonts/space-mono-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Brand colors: ink black, paper cream, highlighter yellow, red */
+  --ink: #16130f;
+  --paper: #f3ead3;
+  --hi: #ffe23a;
+  --red: #d6281e;
+
+  /* Milan metro line colors, used only as data colors */
+  --m1: #e2001a;
+  --m2: #00a54f;
+  --m3: #f7b500;
+  --m4: #1a5fb4;
+  --m5: #9a6fb0;
+
+  /* Spacing: --u is 4 CSS px at 100% scale; --s1 to --s16 are multiples of --u */
+  --u: 0.25rem;
+  --s1: calc(var(--u) * 1);
+  --s2: calc(var(--u) * 2);
+  --s3: calc(var(--u) * 3);
+  --s4: calc(var(--u) * 4);
+  --s5: calc(var(--u) * 5);
+  --s6: calc(var(--u) * 6);
+  --s7: calc(var(--u) * 7);
+  --s8: calc(var(--u) * 8);
+  --s9: calc(var(--u) * 9);
+  --s10: calc(var(--u) * 10);
+  --s11: calc(var(--u) * 11);
+  --s12: calc(var(--u) * 12);
+  --s13: calc(var(--u) * 13);
+  --s14: calc(var(--u) * 14);
+  --s15: calc(var(--u) * 15);
+  --s16: calc(var(--u) * 16);
+
+  /* Borders and hard offset shadows, zero blur */
+  --border-w: 2px;
+  --border-w-bold: 3px;
+  --border: var(--border-w) solid var(--ink);
+  --border-bold: var(--border-w-bold) solid var(--ink);
+  --border-dashed: var(--border-w) dashed var(--ink);
+  --shadow-offset: var(--s1);
+  --shadow-offset-sm: 0.125rem;
+  --shadow-hard: var(--shadow-offset) var(--shadow-offset) 0 var(--ink);
+  --shadow-hard-sm: var(--shadow-offset-sm) var(--shadow-offset-sm) 0 var(--ink);
+
+  /* Radii: different per element type, never one radius everywhere */
+  --radius-tag: 0.125rem;
+  --radius-sticker: 0.25rem 0.75rem 0.375rem 0.5rem;
+  --radius-paper: 0.125rem 0.5rem 0.25rem 0.375rem;
+  --radius-panel: 0.375rem 0.125rem 0.5rem 0.25rem;
+
+  /* Type */
+  --font-display: "Anton", Impact, "Arial Black", sans-serif;
+  --font-hand: "Permanent Marker", "Segoe Print", cursive;
+  --font-mono: "Space Mono", "Courier New", monospace;
+  --font-body: Georgia, "Times New Roman", serif;
+
+  /* Type scale, ratio 1.25 from 1rem */
+  --fs-2xs: 0.64rem;
+  --fs-xs: 0.8rem;
+  --fs-sm: 1rem;
+  --fs-md: 1.25rem;
+  --fs-lg: 1.5625rem;
+  --fs-xl: 1.9531rem;
+  --fs-2xl: 2.4414rem;
+  --fs-3xl: 3.0518rem;
+  --fs-4xl: 3.8147rem;
+  --lh-tight: 1.05;
+  --lh-body: 1.45;
+
+  /* Sizes */
+  --touch: 2.75rem;
+  --rail-min: 5.5rem;
+  --panel-min: 20rem;
+  --panel-max: 24rem;
+  --log-max: 9rem;
+
+  /* Focus */
+  --focus-ring: var(--border-w-bold) solid var(--red);
+  --focus-offset: 2px;
+
+  /* Grain texture for paper and photocopy effect */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Border widths: 2, 4 and 8 CSS px */
+  --border-w: 2px;
+  --border-w-bold: 4px;
+  --border-w-heavy: 8px;
+  --border-heavy: var(--border-w-heavy) solid var(--ink);
+
+  /* Surface colours used by panels, chips and banners */
+  --yellow: var(--hi);
+  --white: #ffffff;
+  --surface: var(--paper);
+  --surface-strong: #ffffff;
+  --surface-muted: color-mix(in srgb, var(--paper) 70%, var(--ink) 8%);
+  --ink-soft: color-mix(in srgb, var(--ink) 78%, var(--paper));
+  --link: #16130f;
+
+  /* Z-index scale */
+  --z-base: 0;
+  --z-map-tools: 20;
+  --z-banner: 30;
+  --z-popup: 40;
+  --z-speech: 50;
+  --z-grain: 60;
+  --z-dialog: 70;
+  --z-live: 45;
+
+  /* Easing and durations: transitions use transform and opacity only */
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-mid: 220ms;
+  --dur-slow: 420ms;
+}
+
+/* Dark variant, applied with <html data-theme="dark"> */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #1d1a15;
+  --ink: #f3ead3;
+  --yellow: var(--hi);
+  --white: #2e2920;
+  --surface: #26221b;
+  --surface-strong: #2e2920;
+  --surface-muted: #221e18;
+  --ink-soft: #d9cfb8;
+  --link: #f3ead3;
+  --hi: #ffe23a;
+  --red: #ff6b5e;
+}
+
+/* High-contrast variant, applied with <html data-contrast="high"> from the settings */
+:root[data-contrast="high"] {
+  --paper: #ffffff;
+  --ink: #000000;
+  --yellow: var(--hi);
+  --white: #ffffff;
+  --surface: #ffffff;
+  --surface-strong: #ffffff;
+  --surface-muted: #f2f2f2;
+  --ink-soft: #000000;
+  --link: #000000;
+  --hi: #ffd400;
+  --red: #c00000;
+  --border-w: 3px;
+  --border-w-bold: 5px;
+}
